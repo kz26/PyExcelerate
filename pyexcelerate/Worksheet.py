@@ -249,7 +249,11 @@ class Worksheet(object):
                 _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
             )
         elif type == DataTypes.DATE:
-            z = '"><v>%s</v></c>' % (DataTypes.to_excel_date(cell))
+            serial = DataTypes.to_excel_date(cell)
+            if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
+                z = '" t="e"><v>#NUM!</v></c>'
+            else:
+                z = '"><v>%s</v></c>' % (serial)
         elif type == DataTypes.FORMULA:
             z = '"><f>%s</f></c>' % escape(cell[1:])  # Remove equals sign.
         elif type == DataTypes.BOOLEAN:
