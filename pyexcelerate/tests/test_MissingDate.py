@@ -22,4 +22,6 @@ def test_missing_pandas_date_keeps_the_file_readable():
     workbook.save(output)
     output.seek(0)
 
-    eq_(openpyxl.load_workbook(output)["s"]["A2"].value, "#NUM!")
+    cell = openpyxl.load_workbook(output)["s"]["A2"]
+    eq_(cell.data_type, "e")  # an error cell, not the text "#NUM!"
+    eq_(cell.value, "#NUM!")
