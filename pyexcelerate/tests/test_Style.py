@@ -2,6 +2,7 @@
 
 import time
 from datetime import datetime
+from io import BytesIO
 
 import nose
 import openpyxl
@@ -225,3 +226,33 @@ def test_style_quota_prefix():
     ws[1][2].value = "'abcde"
     ws[1][2].style.quote_prefix = True
     wb.save(r"test.xlsx")
+
+
+def _row_heights(wb):
+    stream = BytesIO()
+    wb.save(stream)
+    ws = openpyxl.load_workbook(stream).active
+    return {row: dim.height for row, dim in ws.row_dimensions.items()}
+
+
+def test_auto_row_height_counts_lines_of_text():
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws[1][1].value = "one line"
+    ws[2][1].value = "line 1\nline 2\nline 3\nline 4"
+    ws[3][1].value = 12345
+    for row in (1, 2, 3):
+        ws.set_row_style(row, Style(size=-1))
+    heights = _row_heights(wb)
+    # 4/3 of the 11pt default font size per line of text
+    eq_(round(heights[1], 2), round(11 * 4 / 3, 2))
+    eq_(round(heights[2], 2), round(4 * 11 * 4 / 3, 2))
+    eq_(round(heights[3], 2), round(11 * 4 / 3, 2))
+
+
+def test_auto_row_height_uses_the_font_size_of_each_cell():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["small", "large"]])
+    ws[1][2].style.font.size = 30
+    ws.set_row_style(1, Style(size=-1))
+    eq_(round(_row_heights(wb)[1], 2), 40)
