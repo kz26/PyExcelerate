@@ -315,7 +315,7 @@ class Worksheet(object):
             if style.size == -1:
                 size = 0
                 dense_rows = (
-                    enumerate(self._dense_cells[row][1:])
+                    enumerate(self._dense_cells[row][1:], 1)
                     if row < len(self._dense_cells)
                     else []
                 )
@@ -330,11 +330,11 @@ class Worksheet(object):
                     except:
                         font_size = 11
                     lines = (
-                        cell.count("\n")
-                        if DataTypes.get_type(style.size) == DataTypes.STRING
+                        cell.count("\n") + 1
+                        if isinstance(cell, six.string_types)
                         else 1
                     )
-                    size = max(font_size * (lines + 1) * 4 / 3, size)
+                    size = max(font_size * lines * 4 / 3, size)
             else:
                 size = style.size if style.size else 15
             return (
