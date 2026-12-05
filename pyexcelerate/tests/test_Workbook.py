@@ -2,6 +2,7 @@ import os
 import time
 from datetime import datetime
 
+import openpyxl
 import nose
 import numpy
 from nose.tools import eq_, raises
@@ -178,9 +179,9 @@ def test_multi_save():
 
 def test_number_precision():
     try:
-        import xlrd
+        import openpyxl
     except ImportError:
-        raise nose.SkipTest("xlrd not installed")
+        raise nose.SkipTest("openpyxl not installed")
 
     filename = get_output_path("precision.xlsx")
     sheetname = "Sheet1"
@@ -211,12 +212,12 @@ def test_number_precision():
 
     write_workbook.save(filename)
 
-    read_workbook = xlrd.open_workbook(filename)
-    read_worksheet = read_workbook.sheet_by_name(sheetname)
+    read_workbook = openpyxl.load_workbook(filename)
+    read_worksheet = read_workbook[sheetname]
 
     for row_num in range(len(nums)):
         expected = nums[row_num]
-        got = read_worksheet.cell(row_num, 0).value
+        got = read_worksheet.cell(row=row_num + 1, column=1).value
         eq_(got, expected)
 
     if os.path.exists(filename):
@@ -241,3 +242,11 @@ def test_show_grid_lines():
     ws = wb.new_sheet("default_with_grid_lines")
     ws[1][1].value = "even more data"
     wb.save(get_output_path("grid_lines.xlsx"))
+
+
+def test_hidden_sheet():
+    wb = Workbook()
+    wb.new_sheet("Visible sheet", hidden=False)
+    wb.new_sheet("Hidden sheet", hidden=True)
+    wb.new_sheet("Another hidden sheet", hidden=True)
+    wb.save(get_output_path("hidden_sheet.xlsx"))

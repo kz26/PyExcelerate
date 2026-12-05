@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 import six
 
 from . import Format, Panes, Range, Style
+from .Color import Color
 from .DataTypes import DataTypes
 from .Utility import to_unicode
 
@@ -65,10 +66,12 @@ class Worksheet(object):
         "_attributes",
         "_panes",
         "_show_grid_lines",
+        "_tab_color",
+        "hidden",
         "auto_filter",
     )
 
-    def __init__(self, name, workbook, data=None, force_name=False):
+    def __init__(self, name, workbook, data=None, force_name=False, hidden=False):
         self._columns = 0  # cache this for speed
         if len(name) > 31 and not force_name:
             # http://stackoverflow.com/questions/3681868/is-there-a-limit-on-an-excel-worksheets-name-length
@@ -86,6 +89,8 @@ class Worksheet(object):
         self._attributes = {}
         self._panes = Panes.Panes()
         self._show_grid_lines = True
+        self._tab_color = None
+        self.hidden = hidden
         self.auto_filter = False
         if data is not None:
             # Iterate over the data to ensure we receive a copy of immutables.
@@ -153,6 +158,16 @@ class Worksheet(object):
     @show_grid_lines.setter
     def show_grid_lines(self, show_grid_lines):
         self._show_grid_lines = show_grid_lines
+
+    @property
+    def tab_color(self):
+        return self._tab_color
+
+    @tab_color.setter
+    def tab_color(self, tab_color):
+        if tab_color is not None and not isinstance(tab_color, Color):
+            raise TypeError("Worksheet.tab_color must be of type Color or None")
+        self._tab_color = tab_color
 
     def cell(self, name):
         # convenience method
@@ -228,8 +243,12 @@ class Worksheet(object):
         if cell is None:
             return ""  # no cell data
         # boolean values are treated oddly in dictionaries, manually override
-        type = DataTypes.get_type(cell)
 
+        if style and style.data_type:
+            type = style.data_type
+        else:
+            type = DataTypes.get_type(cell)
+            
         if type == DataTypes.NUMBER:
             if math.isnan(cell):
                 z = '" t="e"><v>#NUM!</v></c>'
@@ -243,9 +262,13 @@ class Worksheet(object):
                 _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
             )
         elif type == DataTypes.DATE:
-            z = '"><v>%s</v></c>' % (DataTypes.to_excel_date(cell))
+            serial = DataTypes.to_excel_date(cell)
+            if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
+                z = '" t="e"><v>#NUM!</v></c>'
+            else:
+                z = '"><v>%s</v></c>' % (serial)
         elif type == DataTypes.FORMULA:
-            z = '"><f>%s</f></c>' % (cell[1:])  # Remove equals sign.
+            z = '"><f>%s</f></c>' % escape(cell[1:])  # Remove equals sign.
         elif type == DataTypes.BOOLEAN:
             z = '" t="b"><v>%d</v></c>' % (cell)
 
@@ -305,7 +328,7 @@ class Worksheet(object):
             if style.size == -1:
                 size = 0
                 dense_rows = (
-                    enumerate(self._dense_cells[row][1:])
+                    enumerate(self._dense_cells[row][1:], 1)
                     if row < len(self._dense_cells)
                     else []
                 )
@@ -320,11 +343,11 @@ class Worksheet(object):
                     except:
                         font_size = 11
                     lines = (
-                        cell.count("\n")
-                        if DataTypes.get_type(style.size) == DataTypes.STRING
+                        cell.count("\n") + 1
+                        if isinstance(cell, six.string_types)
                         else 1
                     )
-                    size = max(font_size * (lines + 1) * 4 / 3, size)
+                    size = max(font_size * lines * 4 / 3, size)
             else:
                 size = style.size if style.size else 15
             return (

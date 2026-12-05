@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [ dev, master ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install numpy pytz  # optional deps
+        pip install xlrd xlsxwriter openpyxl memory_profiler  # used by tests/benchmarks
+        pip install pynose coverage  # maintained nose fork (tests import nose)
+    - name: Run tests
+      run: nosetests --with-coverage --cover-package=pyexcelerate

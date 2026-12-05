@@ -2,9 +2,9 @@
 
 Accelerated Excel XLSX writing library for Python
 
-master: [![build-status-master](https://travis-ci.org/kz26/PyExcelerate.svg?branch=master)](https://travis-ci.org/kz26/PyExcelerate)
-dev: [![build-status-dev](https://travis-ci.org/kz26/PyExcelerate.svg?branch=dev)](https://travis-ci.org/kz26/PyExcelerate)
-test coverage: [![coverage-status](https://coveralls.io/repos/kz26/PyExcelerate/badge.svg)](https://coveralls.io/r/kz26/PyExcelerate)
+[![coverage-status](https://coveralls.io/repos/kz26/PyExcelerate/badge.svg)](https://coveralls.io/r/kz26/PyExcelerate) 
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pyexcelerate)
+![PyPI - Version](https://img.shields.io/pypi/v/pyexcelerate)
 
 * Authors: [Kevin Wang](https://github.com/kevmo314) and [Kevin Zhang](https://github.com/kz26)
 * Copyright 2015 Kevin Wang, Kevin Zhang. Portions copyright Google, Inc.
@@ -299,6 +299,8 @@ ws[1][1].style.alignment.rotation = 90
 ws[1][1].style.alignment.wrap_text = True
 ws[1][1].style.borders.top.color = Color(255, 0, 0)
 ws[1][1].style.borders.right.style = '-.'
+ws[1][1].style.data_type = DataTypes.INLINE_STRING
+ws[1][1].style.quote_prefix = True
 ```
 
 Each attribute also has constructors for implementing via `set_cell_style()`.
