@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 import six
 
 from . import Format, Panes, Range, Style
+from .Color import Color
 from .DataTypes import DataTypes
 from .Utility import to_unicode
 
@@ -65,6 +66,7 @@ class Worksheet(object):
         "_attributes",
         "_panes",
         "_show_grid_lines",
+        "_tab_color",
         "hidden",
         "auto_filter",
     )
@@ -87,6 +89,7 @@ class Worksheet(object):
         self._attributes = {}
         self._panes = Panes.Panes()
         self._show_grid_lines = True
+        self._tab_color = None
         self.hidden = hidden
         self.auto_filter = False
         if data is not None:
@@ -155,6 +158,16 @@ class Worksheet(object):
     @show_grid_lines.setter
     def show_grid_lines(self, show_grid_lines):
         self._show_grid_lines = show_grid_lines
+
+    @property
+    def tab_color(self):
+        return self._tab_color
+
+    @tab_color.setter
+    def tab_color(self, tab_color):
+        if tab_color is not None and not isinstance(tab_color, Color):
+            raise TypeError("Worksheet.tab_color must be of type Color or None")
+        self._tab_color = tab_color
 
     def cell(self, name):
         # convenience method
