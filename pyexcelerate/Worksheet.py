@@ -390,6 +390,13 @@ class Worksheet(object):
                 row_data.append(self.__get_cell_data(cell, x, y, style))
             yield x, row_data
 
+    def get_dimension_xml_string(self):
+        if self.num_rows == 0 or self.num_columns == 0:
+            ref = "A1"
+        else:
+            ref = Range.Range((1, 1), (self.num_rows, self.num_columns), self)
+        return '<dimension ref="{}"/>'.format(ref)
+
     def get_auto_filter_xml_string(self):
         if self.auto_filter:
             return '<autoFilter ref="{}"/>'.format(
