@@ -48,3 +48,31 @@ def test_formula_xml_roundtrip(formula, styled):
     assert loaded["Formulas"]["A1"].value == formula
     assert loaded["Formulas"]["A1"].data_type == "f"
     assert loaded["Formulas"]["A1"].font.bold == styled
+
+
+# same replacement as for text cells: U+FFFD instead of the character
+@pytest.mark.parametrize("styled", [False, True])
+@pytest.mark.parametrize(
+    "formula,expected",
+    [
+        ('="a\x0bb"', '"a�b"'),
+        ("=SUM(A1)\x00", "SUM(A1)�"),
+        ('="\x1f"&"￾"', '"�"&"�"'),
+    ],
+)
+def test_formula_illegal_xml_chars_are_replaced(formula, expected, styled):
+    workbook = Workbook()
+    worksheet = workbook.new_sheet("Formulas", data=[[formula]])
+    if styled:
+        worksheet.cell("A1").style = Style(font=Font(bold=True))
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    with ZipFile(output) as archive:
+        # a control character left in the XML makes the whole sheet unreadable
+        tree = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+    cell = tree.find("s:sheetData/s:row/s:c", NAMESPACE)
+    assert cell.find("s:f", NAMESPACE).text == expected
+    output.seek(0)
+    loaded = openpyxl.load_workbook(output, data_only=False)
+    assert loaded["Formulas"]["A1"].value == "=" + expected
