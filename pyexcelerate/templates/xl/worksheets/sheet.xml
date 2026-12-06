@@ -5,6 +5,7 @@
 	{% elif worksheet.workbook.has_macros %}
 	<sheetPr codeName="{{ worksheet.name|e }}"/>
 	{% endif %}
+    {{ worksheet.get_dimension_xml_string() }}
     <sheetViews>
         <sheetView{% if not worksheet.show_grid_lines %} showGridLines="0"{% endif %} workbookViewId="0">
             {% if worksheet.panes %}{{ worksheet.panes.get_xml() }}{% endif %}
