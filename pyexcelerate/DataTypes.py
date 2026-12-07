@@ -2,8 +2,6 @@ import decimal
 import warnings
 from datetime import date, datetime, time
 
-import six
-
 try:
     import numpy as np
 
@@ -23,12 +21,12 @@ class DataTypes(object):
     FORMULA = 7
     EXCEL_BASE_DATE = datetime(1900, 1, 1, 0, 0, 0)
 
-    _numberTypes = six.integer_types + (float, complex, decimal.Decimal)
+    _numberTypes = (int, float, complex, decimal.Decimal)
 
     @staticmethod
     def get_type(value):
         # Using value.__class__ over isinstance for speed
-        if value.__class__ in six.string_types:
+        if value.__class__ is str:
             if len(value) > 0 and value[0] == "=":
                 return DataTypes.FORMULA
             else:
@@ -39,7 +37,7 @@ class DataTypes(object):
         elif value.__class__ in DataTypes._numberTypes:
             return DataTypes.NUMBER
         # fall back to the slower isinstance
-        elif isinstance(value, six.string_types):
+        elif isinstance(value, str):
             if len(value) > 0 and value[0] == "=":
                 return DataTypes.FORMULA
             else:

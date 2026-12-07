@@ -57,12 +57,6 @@
     ],
     "pyexcelerate/Range.py": [
       {
-        "rule": "import-not-found",
-        "startColumn": 5,
-        "endColumn": 14,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-argument-type",
         "startColumn": 57,
         "endColumn": 63,
@@ -118,12 +112,6 @@
         "rule": "invalid-assignment",
         "startColumn": 8,
         "endColumn": 20,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-assignment",
-        "startColumn": 12,
-        "endColumn": 80,
         "lineCount": 1
       }
     ],

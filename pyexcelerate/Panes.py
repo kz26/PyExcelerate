@@ -1,5 +1,4 @@
 from . import Range
-from .Utility import to_unicode
 
 
 class Panes(object):
@@ -30,4 +29,4 @@ class Panes(object):
         if self.y:
             attrs["ySplit"] = self.y
         attr_str = " ".join('%s="%s"' % item for item in sorted(attrs.items()))
-        return to_unicode("<pane %s/>" % attr_str)
+        return "<pane %s/>" % attr_str

@@ -42,7 +42,7 @@ Ubuntu 12.04 LTS, Core i5-3450, 8GB DDR3, Python 2.7.3
 
 ## Installation
 
-PyExcelerate is supported on Python 2.7, 3.4, 3.5, 3.6, 3.7, and 3.8.
+PyExcelerate is supported on Python 3.10 and later.
 
     pip install pyexcelerate
 

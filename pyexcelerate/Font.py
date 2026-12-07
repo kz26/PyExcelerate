@@ -1,6 +1,5 @@
 from xml.sax.saxutils import escape
 
-import six
 from . import Utility
 from . import Color
 

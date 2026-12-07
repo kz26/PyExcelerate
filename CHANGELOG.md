@@ -1,4 +1,5 @@
 Unreleased
+* Drop Python 2.7 support and the `six` dependency. Python 3.10 or later is now required.
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
 * Write fractional font sizes such as 10.5pt instead of truncating them to whole points.

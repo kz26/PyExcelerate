@@ -5,16 +5,12 @@ import copy
 import itertools
 import math
 import re
-import sys
 from datetime import datetime
 from xml.sax.saxutils import escape
-
-import six
 
 from . import Format, Panes, Range, Style
 from .Color import Color
 from .DataTypes import DataTypes
-from .Utility import to_unicode
 
 # From https://stackoverflow.com/a/22273639/86433
 _illegal_unichrs = [
@@ -26,31 +22,30 @@ _illegal_unichrs = [
     (0xFDD0, 0xFDDF),
     (0xFFFE, 0xFFFF),
 ]
-if sys.maxunicode >= 0x10000:  # not narrow build
-    _illegal_unichrs.extend(
-        [
-            (0x1FFFE, 0x1FFFF),
-            (0x2FFFE, 0x2FFFF),
-            (0x3FFFE, 0x3FFFF),
-            (0x4FFFE, 0x4FFFF),
-            (0x5FFFE, 0x5FFFF),
-            (0x6FFFE, 0x6FFFF),
-            (0x7FFFE, 0x7FFFF),
-            (0x8FFFE, 0x8FFFF),
-            (0x9FFFE, 0x9FFFF),
-            (0xAFFFE, 0xAFFFF),
-            (0xBFFFE, 0xBFFFF),
-            (0xCFFFE, 0xCFFFF),
-            (0xDFFFE, 0xDFFFF),
-            (0xEFFFE, 0xEFFFF),
-            (0xFFFFE, 0xFFFFF),
-            (0x10FFFE, 0x10FFFF),
-        ]
-    )
+_illegal_unichrs.extend(
+    [
+        (0x1FFFE, 0x1FFFF),
+        (0x2FFFE, 0x2FFFF),
+        (0x3FFFE, 0x3FFFF),
+        (0x4FFFE, 0x4FFFF),
+        (0x5FFFE, 0x5FFFF),
+        (0x6FFFE, 0x6FFFF),
+        (0x7FFFE, 0x7FFFF),
+        (0x8FFFE, 0x8FFFF),
+        (0x9FFFE, 0x9FFFF),
+        (0xAFFFE, 0xAFFFF),
+        (0xBFFFE, 0xBFFFF),
+        (0xCFFFE, 0xCFFFF),
+        (0xDFFFE, 0xDFFFF),
+        (0xEFFFE, 0xEFFFF),
+        (0xFFFFE, 0xFFFFF),
+        (0x10FFFE, 0x10FFFF),
+    ]
+)
 _illegal_ranges = [
-    "%s-%s" % (six.unichr(low), six.unichr(high)) for (low, high) in _illegal_unichrs
+    "%s-%s" % (chr(low), chr(high)) for (low, high) in _illegal_unichrs
 ]
-_illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
+_illegal_xml_chars_RE = re.compile("[%s]" % "".join(_illegal_ranges))
 
 
 class Worksheet(object):
@@ -147,7 +142,7 @@ class Worksheet(object):
     def num_rows(self):
         return max(
             len(self._dense_cells) - 1,
-            max(six.iterkeys(self._sparse_cells)) if len(self._sparse_cells) > 0 else 0,
+            max(self._sparse_cells.keys()) if len(self._sparse_cells) > 0 else 0,
         )
 
     @property
@@ -274,7 +269,7 @@ class Worksheet(object):
         elif type == DataTypes.INLINE_STRING or type == DataTypes.ERROR:
             # Also serialize errors to string, we'll try our best...
             z = '" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % escape(
-                _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
+                _illegal_xml_chars_RE.sub("\uFFFD", str(cell))
             )
         elif type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
@@ -304,16 +299,13 @@ class Worksheet(object):
             size = 0
 
             def get_size(v):
-                if isinstance(v, six.string_types):
-                    v = to_unicode(v)
-                else:
-                    v = six.text_type(v)
+                v = str(v)
                 return (len(v) * 7 + 5) / 7
 
             for row in self._dense_cells[1:]:
                 if col < len(row):
                     size = max(get_size(row[col]), size)
-            for row in six.itervalues(self._sparse_cells):
+            for row in self._sparse_cells.values():
                 if col in row:
                     size = max(get_size(row[col]), size)
         elif DataTypes.get_type(style.size) == DataTypes.NUMBER:
@@ -349,7 +341,7 @@ class Worksheet(object):
                 )
                 for y, cell in itertools.chain(
                     dense_rows,
-                    six.iteritems(self._sparse_cells[row])
+                    self._sparse_cells[row].items()
                     if row in self._sparse_cells
                     else [],
                 ):
@@ -359,7 +351,7 @@ class Worksheet(object):
                         font_size = 11
                     lines = (
                         cell.count("\n") + 1
-                        if isinstance(cell, six.string_types)
+                        if isinstance(cell, str)
                         else 1
                     )
                     size = max(font_size * lines * 4 / 3, size)
@@ -384,14 +376,14 @@ class Worksheet(object):
         sparse_rows = sorted(
             filter(
                 lambda x: x[0] >= len(self._dense_cells),
-                six.iteritems(self._sparse_cells),
+                self._sparse_cells.items(),
             )
         )
         for x, row in itertools.chain(enumerate(self._dense_cells[1:], 1), sparse_rows):
             row_data = []
             dense_columns = enumerate(row[1:], 1) if x < len(self._dense_cells) else []
             sparse_columns = sorted(
-                six.iteritems(self._sparse_cells[x]) if x in self._sparse_cells else []
+                self._sparse_cells[x].items() if x in self._sparse_cells else []
             )
             for y, cell in itertools.chain(dense_columns, sparse_columns):
                 if x in self._styles and y in self._styles[x]:
