@@ -35,3 +35,14 @@ def test_font_family_with_xml_characters():
 
     sheet = _save_and_load(workbook)["Sheet1"]
     assert sheet["A1"].font.name == 'Q&A "Sans"'
+
+
+def test_fractional_font_size():
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[["text", "text"]])
+    ws.set_cell_style(1, 1, Style(font=Font(size=10.5)))
+    ws.set_cell_style(1, 2, Style(font=Font(size=12)))
+
+    sheet = _save_and_load(workbook)["Sheet1"]
+    assert sheet["A1"].font.size == 10.5
+    assert sheet["B1"].font.size == 12
