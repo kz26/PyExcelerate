@@ -116,11 +116,11 @@ def test_date_value_with_shared_style():
     filename = get_output_path("date-shared-style-test.xlsx")
     wb.save(filename)
     sheet = openpyxl.load_workbook(filename)["test"]
-    eq_(sheet["A1"].number_format, "General")
-    eq_(sheet["A1"].font.b, True)
-    eq_(sheet["B1"].number_format, "yyyy-mm-dd")
-    eq_(sheet["B1"].font.b, True)
-    eq_(sheet["A2"].number_format, "dd/mm/yyyy")
+    assert sheet["A1"].number_format == "General"
+    assert sheet["A1"].font.b is True
+    assert sheet["B1"].number_format == "yyyy-mm-dd"
+    assert sheet["B1"].font.b is True
+    assert sheet["A2"].number_format == "dd/mm/yyyy"
 
 
 def test_style_row():
