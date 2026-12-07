@@ -1,5 +1,4 @@
 include CHANGELOG.md
 include README.md
-include *.txt
 include .coveragerc
 recursive-include pyexcelerate/templates *
