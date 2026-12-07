@@ -4,10 +4,8 @@ import warnings
 from datetime import date, datetime, time
 from decimal import Decimal
 
-import nose
 import numpy
 import pytz
-from nose.tools import eq_
 
 from ..DataTypes import DataTypes
 from ..Workbook import Workbook
@@ -15,17 +13,17 @@ from .utils import get_output_path
 
 
 def test__get_type():
-    eq_(DataTypes.get_type(15), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(15.0), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(Decimal("15.0")), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(float("inf")), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(float("nan")), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(numpy.inf), DataTypes.NUMBER)
-    eq_(DataTypes.get_type(numpy.nan), DataTypes.NUMBER)
-    eq_(DataTypes.get_type("test"), DataTypes.INLINE_STRING)
-    eq_(DataTypes.get_type(datetime.now()), DataTypes.DATE)
-    eq_(DataTypes.get_type(True), DataTypes.BOOLEAN)
-    eq_(DataTypes.get_type(None), DataTypes.ERROR)
+    assert DataTypes.get_type(15) == DataTypes.NUMBER
+    assert DataTypes.get_type(15.0) == DataTypes.NUMBER
+    assert DataTypes.get_type(Decimal("15.0")) == DataTypes.NUMBER
+    assert DataTypes.get_type(float("inf")) == DataTypes.NUMBER
+    assert DataTypes.get_type(float("nan")) == DataTypes.NUMBER
+    assert DataTypes.get_type(numpy.inf) == DataTypes.NUMBER
+    assert DataTypes.get_type(numpy.nan) == DataTypes.NUMBER
+    assert DataTypes.get_type("test") == DataTypes.INLINE_STRING
+    assert DataTypes.get_type(datetime.now()) == DataTypes.DATE
+    assert DataTypes.get_type(True) == DataTypes.BOOLEAN
+    assert DataTypes.get_type(None) == DataTypes.ERROR
 
 
 def test_numpy():
@@ -36,8 +34,8 @@ def test_numpy():
     ws[6][2].value = numpy.nan
     ws[7][1].value = float("inf")
     ws[7][2].value = float("nan")
-    eq_(ws[1][1].value, 1)
-    eq_(DataTypes.get_type(ws[1][1].value), DataTypes.NUMBER)
+    assert ws[1][1].value == 1
+    assert DataTypes.get_type(ws[1][1].value) == DataTypes.NUMBER
     wb.save(get_output_path("numpy-test.xlsx"))
 
 
@@ -50,22 +48,19 @@ def test_ampersand_escaping():
 
 
 def test_to_excel_date():
-    eq_(DataTypes.to_excel_date(datetime(1900, 1, 1, 0, 0, 0)), 1.0)
-    eq_(DataTypes.to_excel_date(datetime(1900, 1, 1, 12, 0, 0)), 1.5)
-    eq_(DataTypes.to_excel_date(datetime(1900, 1, 1, 12, 0, 0)), 1.5)
-    eq_(DataTypes.to_excel_date(datetime(2013, 5, 10, 6, 0, 0)), 41404.25)
+    assert DataTypes.to_excel_date(datetime(1900, 1, 1, 0, 0, 0)) == 1.0
+    assert DataTypes.to_excel_date(datetime(1900, 1, 1, 12, 0, 0)) == 1.5
+    assert DataTypes.to_excel_date(datetime(1900, 1, 1, 12, 0, 0)) == 1.5
+    assert DataTypes.to_excel_date(datetime(2013, 5, 10, 6, 0, 0)) == 41404.25
     with warnings.catch_warnings(record=True) as w:
-        eq_(
-            DataTypes.to_excel_date(datetime(2013, 5, 10, 6, 0, 0, tzinfo=pytz.utc)),
-            41404.25,
-        )
-        eq_(len(w), 1)
-    eq_(DataTypes.to_excel_date(date(1900, 1, 1)), 1.0)
-    eq_(DataTypes.to_excel_date(date(2013, 5, 10)), 41404.0)
-    eq_(DataTypes.to_excel_date(time(6, 0, 0)), 0.25)
+        assert DataTypes.to_excel_date(datetime(2013, 5, 10, 6, 0, 0, tzinfo=pytz.utc)) == 41404.25
+        assert len(w) == 1
+    assert DataTypes.to_excel_date(date(1900, 1, 1)) == 1.0
+    assert DataTypes.to_excel_date(date(2013, 5, 10)) == 41404.0
+    assert DataTypes.to_excel_date(time(6, 0, 0)) == 0.25
     # check excel's improper handling of leap year
-    eq_(DataTypes.to_excel_date(datetime(1900, 2, 28, 0, 0, 0)), 59.0)
-    eq_(DataTypes.to_excel_date(datetime(1900, 3, 1, 0, 0, 0)), 61.0)
+    assert DataTypes.to_excel_date(datetime(1900, 2, 28, 0, 0, 0)) == 59.0
+    assert DataTypes.to_excel_date(datetime(1900, 3, 1, 0, 0, 0)) == 61.0
 
 
 def test_unicode_str():

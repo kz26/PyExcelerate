@@ -1,5 +1,4 @@
 import time
-from nose.tools import *
 
 
 def test_benchmark():
@@ -14,7 +13,7 @@ def test_benchmark():
     stime = time.clock()
     for i in TRIALS:
         answer = isinstance(integer, (int, float, long, complex))
-        ok_(answer)
+        assert answer
     print("isinstance, %s" % (time.clock() - stime))
 
     # attempt __class__
@@ -22,7 +21,7 @@ def test_benchmark():
     stime = time.clock()
     for i in TRIALS:
         answer = integer.__class__ in set((int, float, long, complex))
-        ok_(answer)
+        assert answer
     print("__class__, set, %s" % (time.clock() - stime))
 
     stime = time.clock()
@@ -33,5 +32,5 @@ def test_benchmark():
             or integer.__class__ == long
             or integer.__class__ == complex
         )
-        ok_(answer)
+        assert answer
     print("__class__, or, %s" % (time.clock() - stime))

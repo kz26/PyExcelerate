@@ -3,9 +3,8 @@ import time
 from datetime import datetime
 
 import openpyxl
-import nose
 import numpy
-from nose.tools import eq_, raises
+import pytest
 
 from ..Color import Color
 from ..Workbook import Workbook
@@ -16,9 +15,9 @@ def test_get_xml_data():
     wb = Workbook()
     ws = wb.new_sheet("Test")
     ws[1][1].value = 1
-    eq_(ws[1][1].value, 1)
+    assert ws[1][1].value == 1
     ws[1][3].value = 3
-    eq_(ws[1][3].value, 3)
+    assert ws[1][3].value == 3
 
 
 def test_save():
@@ -63,9 +62,9 @@ def test_merge():
     ws = wb.new_sheet("test")
     ws[1][1].value = "asdf"
     ws.range("A1", "B1").merge()
-    eq_(ws[1][2].value, ws[1][1].value)
+    assert ws[1][2].value == ws[1][1].value
     ws[1][2].value = "qwer"
-    eq_(ws[1][2].value, ws[1][1].value)
+    assert ws[1][2].value == ws[1][1].value
     wb.save(get_output_path("merge-test.xlsx"))
 
 
@@ -73,19 +72,19 @@ def test_cell():
     wb = Workbook()
     ws = wb.new_sheet("test")
     ws.cell("C3").value = "test"
-    eq_(ws[3][3].value, "test")
+    assert ws[3][3].value == "test"
 
 
 def test_range():
     wb = Workbook()
     ws = wb.new_sheet("test")
     ws.range("B2", "D3").value = [[1, 2, 3], [4, 5, 6]]
-    eq_(ws[2][2].value, 1)
-    eq_(ws[2][3].value, 2)
-    eq_(ws[2][4].value, 3)
-    eq_(ws[3][2].value, 4)
-    eq_(ws[3][3].value, 5)
-    eq_(ws[3][4].value, 6)
+    assert ws[2][2].value == 1
+    assert ws[2][3].value == 2
+    assert ws[2][4].value == 3
+    assert ws[3][2].value == 4
+    assert ws[3][3].value == 5
+    assert ws[3][4].value == 6
 
 
 def test_numpy_range():
@@ -106,31 +105,31 @@ def test_none():
 def test_num_rows_num_cols():
     wb = Workbook()
     ws = wb.new_sheet("Test 1")
-    eq_(ws.num_rows, 0)
-    eq_(ws.num_columns, 0)
+    assert ws.num_rows == 0
+    assert ws.num_columns == 0
     ws.range("A1", "C1").value = [[1, 2, 3]]
-    eq_(ws.num_rows, 1)
-    eq_(ws.num_columns, 3)
+    assert ws.num_rows == 1
+    assert ws.num_columns == 3
     ws[10][10].value = 1
-    eq_(ws.num_rows, 10)
-    eq_(ws.num_columns, 10)
+    assert ws.num_rows == 10
+    assert ws.num_columns == 10
 
 
 def test_dense_sparse():
     testData = [["1x1", "1x2", "1x3"], ["2x1", "2x2", "2x3"], ["3x1", "3x2", "3x3"]]
     wb = Workbook()
     ws = wb.new_sheet("Test 1", data=testData)
-    eq_(ws.num_rows, 3)
-    eq_(ws.num_columns, 3)
+    assert ws.num_rows == 3
+    assert ws.num_columns == 3
     ws[2][5].value = "2x5"
-    eq_(ws.num_rows, 3)
-    eq_(ws.num_columns, 5)
+    assert ws.num_rows == 3
+    assert ws.num_columns == 5
     ws[5][2].value = "5x2"
-    eq_(ws.num_rows, 5)
-    eq_(ws.num_columns, 5)
+    assert ws.num_rows == 5
+    assert ws.num_columns == 5
     ws[5][5].value = "5x5"
-    eq_(ws.num_rows, 5)
-    eq_(ws.num_columns, 5)
+    assert ws.num_rows == 5
+    assert ws.num_columns == 5
     wb.save(get_output_path("dense-sparse-test.xlsx"))
 
 
@@ -139,14 +138,14 @@ def test_dense_sparse_get_cell_value():
     wb = Workbook()
     ws = wb.new_sheet("Test 1", data=testData)
     ws[2][5].value = "2x5"
-    eq_(ws[1][1].value, "1x1")
-    eq_(ws[2][5].value, "2x5")
+    assert ws[1][1].value == "1x1"
+    assert ws[2][5].value == "2x5"
 
 
-@raises(Exception)
 def test_name_length():
-    wb = Workbook()
-    ws = wb.new_sheet("12345678901234567890123456789012")
+    with pytest.raises(Exception):
+        wb = Workbook()
+        ws = wb.new_sheet("12345678901234567890123456789012")
 
 
 def test_name_length_force():
@@ -154,11 +153,11 @@ def test_name_length_force():
     ws = wb.new_sheet("12345678901234567890123456789012", force_name=True)
 
 
-@raises(Exception)
 def test_name_duplicate():
-    wb = Workbook()
-    ws = wb.new_sheet("1234")
-    ws = wb.new_sheet("1234")
+    with pytest.raises(Exception):
+        wb = Workbook()
+        ws = wb.new_sheet("1234")
+        ws = wb.new_sheet("1234")
 
 
 def test_name_no_duplicate():
@@ -181,7 +180,7 @@ def test_number_precision():
     try:
         import openpyxl
     except ImportError:
-        raise nose.SkipTest("openpyxl not installed")
+        pytest.skip("openpyxl not installed")
 
     filename = get_output_path("precision.xlsx")
     sheetname = "Sheet1"
@@ -218,7 +217,7 @@ def test_number_precision():
     for row_num in range(len(nums)):
         expected = nums[row_num]
         got = read_worksheet.cell(row=row_num + 1, column=1).value
-        eq_(got, expected)
+        assert got == expected
 
     if os.path.exists(filename):
         os.remove(filename)

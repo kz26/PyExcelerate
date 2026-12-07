@@ -4,9 +4,8 @@ import time
 from datetime import datetime
 from io import BytesIO
 
-import nose
 import openpyxl
-from nose.tools import eq_, ok_, raises
+import pytest
 
 from ..DataTypes import DataTypes
 from ..Alignment import Alignment
@@ -34,14 +33,14 @@ def test_style():
     ws[1][2].style.fill.background = Color(255, 255, 0)
     ws[2][1].value = "asdf"
     ws.range("A2", "B2").merge()
-    eq_(ws[1][2].value, ws[1][1].value)
+    assert ws[1][2].value == ws[1][1].value
     ws[2][2].value = "qwer"
-    eq_(ws[1][2].value, ws[1][1].value)
+    assert ws[1][2].value == ws[1][1].value
     ws[2][1].style.fill.background = Color(0, 255, 0)
     ws[1][1].style.alignment.vertical = "top"
     ws[1][1].style.alignment.horizontal = "right"
     ws[1][1].style.alignment.rotation = 90
-    eq_(ws[1][1].style.alignment.rotation, 90)
+    assert ws[1][1].style.alignment.rotation == 90
     ws[3][3].style.borders.top.color = Color(255, 0, 0)
     ws[3][3].style.borders.left.color = Color(0, 255, 0)
     ws[3][4].style.borders.right.style = "-."
@@ -52,36 +51,36 @@ def test_style():
     wb.save(get_output_path("style-test.xlsx"))
 
 
-@raises(TypeError)
 def test_invalid_wrap_text():
-    a = Alignment()
-    a.wrap_text = True
-    ok_(a.wrap_text)
-    a.wrap_text = "some random nonsense"
+    with pytest.raises(TypeError):
+        a = Alignment()
+        a.wrap_text = True
+        assert a.wrap_text
+        a.wrap_text = "some random nonsense"
 
 
-@raises(ValueError)
 def test_invalid_horizontal():
-    a = Alignment()
-    a.horizontal = "left"
-    eq_(a.horizontal, "left")
-    a.horizontal = "nowhere"
+    with pytest.raises(ValueError):
+        a = Alignment()
+        a.horizontal = "left"
+        assert a.horizontal == "left"
+        a.horizontal = "nowhere"
 
 
-@raises(ValueError)
 def test_invalid_vertical():
-    a = Alignment()
-    a.vertical = "bottom"
-    eq_(a.vertical, "bottom")
-    a.vertical = "somewhere"
+    with pytest.raises(ValueError):
+        a = Alignment()
+        a.vertical = "bottom"
+        assert a.vertical == "bottom"
+        a.vertical = "somewhere"
 
 
-@raises(TypeError)
 def test_invalid_quote_prefix():
-    a = Style()
-    a.quote_prefix = True
-    ok_(a.quote_prefix)
-    a.quote_prefix = "some random nonsense"
+    with pytest.raises(TypeError):
+        a = Style()
+        a.quote_prefix = True
+        assert a.quote_prefix
+        a.quote_prefix = "some random nonsense"
 
 
 def test_style_compression():
@@ -118,8 +117,8 @@ def test_style_row_col():
     ws[1][1].value = "asdf"
     ws[1][3].value = "asdf\nasdf\nasdf\nasdf"
     ws[3][1].value = "asdfasdfasdfasdfasdfasdfasdfasdf"
-    eq_(Style(), ws.get_row_style(1))
-    eq_(Style(), ws.get_col_style(1))
+    assert Style() == ws.get_row_style(1)
+    assert Style() == ws.get_col_style(1)
     ws.set_row_style(1, Style(size=-1))
     ws.set_row_style(2, Style(size=-1))
     ws.set_row_style(3, Style(size=-1))
@@ -136,32 +135,26 @@ def test_style_row_col():
 def test_and_or_xor():
     bolditalic = Font(bold=True, italic=True)
     italicunderline = Font(italic=True, underline=True)
-    eq_(Font(italic=True), bolditalic & italicunderline)
-    eq_(Font(bold=True, italic=True, underline=True), bolditalic | italicunderline)
-    eq_(Font(bold=True, underline=True), bolditalic ^ italicunderline)
+    assert Font(italic=True) == bolditalic & italicunderline
+    assert Font(bold=True, italic=True, underline=True) == bolditalic | italicunderline
+    assert Font(bold=True, underline=True) == bolditalic ^ italicunderline
 
     fontstyle = Style(font=Font(bold=True))
     fillstyle = Style(fill=Fill(background=Color(255, 0, 0, 0)))
-    eq_(Style(), fontstyle & fillstyle)
-    eq_(
-        Style(font=Font(bold=True), fill=Fill(background=Color(255, 0, 0, 0))),
-        fontstyle | fillstyle,
-    )
-    eq_(
-        Style(font=Font(bold=True), fill=Fill(background=Color(255, 0, 0, 0))),
-        fontstyle ^ fillstyle,
-    )
+    assert Style() == fontstyle & fillstyle
+    assert Style(font=Font(bold=True), fill=Fill(background=Color(255, 0, 0, 0))) == fontstyle | fillstyle
+    assert Style(font=Font(bold=True), fill=Fill(background=Color(255, 0, 0, 0))) == fontstyle ^ fillstyle
 
     leftstyle = Style(alignment=Alignment("right", "top"))
     bottomstyle = Style(alignment=Alignment(vertical="top", rotation=15))
-    eq_(Style(alignment=Alignment("right", "top", 15)), leftstyle | bottomstyle)
-    eq_(Style(alignment=Alignment(vertical="top")), leftstyle & bottomstyle)
-    eq_(Style(alignment=Alignment("right", rotation=15)), leftstyle ^ bottomstyle)
+    assert Style(alignment=Alignment("right", "top", 15)) == leftstyle | bottomstyle
+    assert Style(alignment=Alignment(vertical="top")) == leftstyle & bottomstyle
+    assert Style(alignment=Alignment("right", rotation=15)) == leftstyle ^ bottomstyle
 
 
 def test_str_():
     font = Font(bold=True, italic=True, underline=True, strikethrough=True)
-    eq_(font.__repr__(), "<Font: Calibri, 11pt b i u s>")
+    assert font.__repr__() == "<Font: Calibri, 11pt b i u s>"
 
 
 def test_no_style_xml():
@@ -245,9 +238,9 @@ def test_auto_row_height_counts_lines_of_text():
         ws.set_row_style(row, Style(size=-1))
     heights = _row_heights(wb)
     # 4/3 of the 11pt default font size per line of text
-    eq_(round(heights[1], 2), round(11 * 4 / 3, 2))
-    eq_(round(heights[2], 2), round(4 * 11 * 4 / 3, 2))
-    eq_(round(heights[3], 2), round(11 * 4 / 3, 2))
+    assert round(heights[1], 2) == round(11 * 4 / 3, 2)
+    assert round(heights[2], 2) == round(4 * 11 * 4 / 3, 2)
+    assert round(heights[3], 2) == round(11 * 4 / 3, 2)
 
 
 def test_auto_row_height_uses_the_font_size_of_each_cell():
@@ -255,4 +248,4 @@ def test_auto_row_height_uses_the_font_size_of_each_cell():
     ws = wb.new_sheet("test", data=[["small", "large"]])
     ws[1][2].style.font.size = 30
     ws.set_row_style(1, Style(size=-1))
-    eq_(round(_row_heights(wb)[1], 2), 40)
+    assert round(_row_heights(wb)[1], 2) == 40
