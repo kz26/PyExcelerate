@@ -38,10 +38,16 @@ test = [
     "openpyxl",
     "memory-profiler",
 ]
-dev = [{ include-group = "test" }, "black"]
+typecheck = ["ty==1.2.0"]
+dev = [{ include-group = "test" }, { include-group = "typecheck" }, "black"]
 
 [tool.setuptools.packages.find]
 include = ["pyexcelerate", "pyexcelerate.templates*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "pyexcelerate.version.__version__" }
+
+[tool.ty]
+# Pre-existing diagnostics are recorded in the baseline so CI only fails on new ones.
+# After fixing typing issues, shrink it with `ty check --update-baseline`.
+baseline = "ty-baseline.json"
