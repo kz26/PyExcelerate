@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "PyExcelerate"
+dynamic = ["version"]
+description = "Accelerated Excel XLSX Writing Library for Python"
+readme = "README.md"
+license = "BSD-2-Clause"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Kevin Wang" },
+    { name = "Kevin Zhang", email = "kevin+pyexcelerate@kevinzhang.me" },
+]
+maintainers = [{ name = "Kevin Zhang", email = "kevin+pyexcelerate@kevinzhang.me" }]
+dependencies = ["Jinja2", "six>=1.4.0"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 2.7",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/kz26/PyExcelerate"
+Changelog = "https://github.com/kz26/PyExcelerate/blob/dev/CHANGELOG.md"
+
+[dependency-groups]
+test = [
+    "pytest",
+    "pytest-cov",
+    "numpy",
+    "pandas",
+    "pytz",
+    "xlrd",
+    "xlsxwriter",
+    "openpyxl",
+    "memory-profiler",
+]
+dev = [{ include-group = "test" }, "black"]
+
+[tool.setuptools.packages.find]
+include = ["pyexcelerate", "pyexcelerate.templates*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pyexcelerate.version.__version__" }
