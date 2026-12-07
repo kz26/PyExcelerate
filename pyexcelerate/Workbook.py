@@ -3,6 +3,21 @@ from .Writer import Writer
 from . import Utility
 import six
 import time
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Dict,
+    IO,
+    Iterator,
+    List,
+    Optional,
+    Tuple,
+    Union,
+    cast,
+)
+
+if TYPE_CHECKING:
+    from .Style import Style
 
 
 class Workbook(object):
@@ -16,15 +31,15 @@ class Workbook(object):
     STYLE_ID_ATTRIBUTE = "id"
     __slots__ = ("_worksheets", "_styles", "_items", "_has_macros", "_encoding", "_writer")
 
-    def __init__(self, encoding="utf-8"):
-        self._worksheets = []
-        self._styles = []
-        self._items = {}  # dictionary containing lists of fonts, fills, etc.
+    def __init__(self, encoding: str = "utf-8") -> None:
+        self._worksheets = []  # type: List[Worksheet.Worksheet]
+        self._styles = []  # type: List[Style]
+        self._items = {}  # type: Dict[str, List[Any]]  # lists of fonts, fills, etc.
         self._has_macros = False
         self._encoding = encoding
         self._writer = Writer(self)
 
-    def add_sheet(self, worksheet):
+    def add_sheet(self, worksheet: Worksheet.Worksheet) -> None:
         for sheet in self._worksheets:
             if sheet.name == worksheet.name:
                 raise Exception(
@@ -33,37 +48,45 @@ class Workbook(object):
                 )
         self._worksheets.append(worksheet)
 
-    def new_sheet(self, sheet_name, data=None, force_name=False, hidden=False):
+    def new_sheet(
+        self,
+        sheet_name: str,
+        data: Optional[List[List[Any]]] = None,
+        force_name: bool = False,
+        hidden: bool = False,
+    ) -> Worksheet.Worksheet:
         worksheet = Worksheet.Worksheet(sheet_name, self, data, force_name, hidden)
         self.add_sheet(worksheet)
         return worksheet
 
-    def add_style(self, style):
+    def add_style(self, style: "Style") -> None:
         # keep them all, even if they're deleted. compress later.
         self._styles.append(style)
 
     @property
-    def has_styles(self):
+    def has_styles(self) -> bool:
         return len(self._styles) > 0
 
     @property
-    def styles(self):
+    def styles(self) -> List["Style"]:
         self._align_styles()
         return self._styles
     
     @property
-    def has_macros(self):
+    def has_macros(self) -> bool:
         return self._has_macros
 
-    def get_xml_data(self):
+    def get_xml_data(self) -> Iterator[Tuple[int, Worksheet.Worksheet]]:
         self._align_styles()  # because it will be used by the worksheets later
         for index, ws in enumerate(self._worksheets, start=1):
             yield (index, ws)
 
-    def _align_styles(self):
+    def _align_styles(self) -> None:
         Utility.YOLO = True
-        items = dict([(x, {}) for x in Workbook.STYLE_ATTRIBUTE_MAP.keys()])
-        styles = {}
+        items = dict(
+            [(x, {}) for x in Workbook.STYLE_ATTRIBUTE_MAP.keys()]
+        )  # type: Dict[str, Any]
+        styles = {}  # type: Dict[Style, int]
         for index, style in enumerate(self._styles):
             # compress style
             if not style.is_default:
@@ -85,21 +108,23 @@ class Workbook(object):
         self._styles = [tup[0] for tup in sorted(styles.items(), key=lambda x: x[1])]
         Utility.YOLO = False
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> List[Any]:
         self._align_styles()
         return self._items[name]
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._worksheets)
 
-    def _save(self, file_handle):
+    def _save(self, file_handle: IO[bytes]) -> None:
         self._align_styles()
         self._writer.save(file_handle)
 
-    def save(self, filename_or_filehandle, has_macros=False):
+    def save(
+        self, filename_or_filehandle: Union[str, IO[bytes]], has_macros: bool = False
+    ) -> None:
         self._has_macros = has_macros
         if isinstance(filename_or_filehandle, six.string_types):
             with open(filename_or_filehandle, "wb") as fp:
                 self._save(fp)
         else:
-            self._save(filename_or_filehandle)
+            self._save(cast(IO[bytes], filename_or_filehandle))
