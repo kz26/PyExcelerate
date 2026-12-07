@@ -1,5 +1,5 @@
 import openpyxl
-from nose.tools import eq_, raises
+import pytest
 
 from ..Color import Color
 from ..Workbook import Workbook
@@ -9,7 +9,7 @@ from .utils import get_output_path
 def test_default_tab_color():
     wb = Workbook()
     ws = wb.new_sheet("Test")
-    eq_(ws.tab_color, None)
+    assert ws.tab_color == None
 
 
 def test_tab_color_is_saved():
@@ -23,8 +23,8 @@ def test_tab_color_is_saved():
     wb.save(path)
 
     loaded = openpyxl.load_workbook(path)
-    eq_(loaded["colored"].sheet_properties.tabColor.rgb, "FFFF0000")
-    eq_(loaded["plain"].sheet_properties.tabColor, None)
+    assert loaded["colored"].sheet_properties.tabColor.rgb == "FFFF0000"
+    assert loaded["plain"].sheet_properties.tabColor == None
 
 
 def test_tab_color_can_be_cleared():
@@ -36,11 +36,11 @@ def test_tab_color_can_be_cleared():
     path = get_output_path("tab_color_cleared.xlsx")
     wb.save(path)
 
-    eq_(openpyxl.load_workbook(path)["Test"].sheet_properties.tabColor, None)
+    assert openpyxl.load_workbook(path)["Test"].sheet_properties.tabColor == None
 
 
-@raises(TypeError)
 def test_tab_color_requires_color():
-    wb = Workbook()
-    ws = wb.new_sheet("Test")
-    ws.tab_color = "FF0000"
+    with pytest.raises(TypeError):
+        wb = Workbook()
+        ws = wb.new_sheet("Test")
+        ws.tab_color = "FF0000"

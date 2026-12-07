@@ -5,7 +5,6 @@ from __future__ import unicode_literals
 from io import BytesIO
 
 import openpyxl
-from nose.tools import eq_
 
 from ..Workbook import Workbook
 
@@ -18,4 +17,4 @@ def test_sheet_name_with_xml_characters():
     workbook.save(output)
     output.seek(0)
 
-    eq_(openpyxl.load_workbook(output).sheetnames, ["R&D", '<Q&A "draft">'])
+    assert openpyxl.load_workbook(output).sheetnames == ["R&D", '<Q&A "draft">']

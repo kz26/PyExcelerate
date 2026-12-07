@@ -1,4 +1,4 @@
-from nose.tools import eq_, raises
+import pytest
 
 from ..Range import Range, COORD2COLUMN
 from ..Workbook import Workbook
@@ -18,31 +18,31 @@ def test_column_maps_generation():
 
 def test__string_to_coordinate():
     stc = Range.string_to_coordinate
-    eq_(stc("A1"), (1, 1))
-    eq_(stc("A2"), (2, 1))
-    eq_(stc("A3"), (3, 1))
-    eq_(stc("Z1"), (1, 26))
-    eq_(stc("B10"), (10, 2))
-    eq_(stc("B24"), (24, 2))
-    eq_(stc("B39"), (39, 2))
-    eq_(stc("AA1"), (1, 27))
-    eq_(stc("AB1"), (1, 28))
-    eq_(stc("XFD"), 16384)
+    assert stc("A1") == (1, 1)
+    assert stc("A2") == (2, 1)
+    assert stc("A3") == (3, 1)
+    assert stc("Z1") == (1, 26)
+    assert stc("B10") == (10, 2)
+    assert stc("B24") == (24, 2)
+    assert stc("B39") == (39, 2)
+    assert stc("AA1") == (1, 27)
+    assert stc("AB1") == (1, 28)
+    assert stc("XFD") == 16384
 
 
 def test__coordinate_to_string():
     cts = Range.coordinate_to_string
-    eq_(cts((1, 1)), "A1")
-    eq_(cts((2, 1)), "A2")
-    eq_(cts((3, 1)), "A3")
-    eq_(cts((1, 26)), "Z1")
-    eq_(cts((1, 2)), "B1")
-    eq_(cts((10, 2)), "B10")
-    eq_(cts((24, 2)), "B24")
-    eq_(cts((39, 2)), "B39")
-    eq_(cts((1, 27)), "AA1")
-    eq_(cts((1, 28)), "AB1")
-    eq_(cts((1, float("inf"))), "IV1")
+    assert cts((1, 1)) == "A1"
+    assert cts((2, 1)) == "A2"
+    assert cts((3, 1)) == "A3"
+    assert cts((1, 26)) == "Z1"
+    assert cts((1, 2)) == "B1"
+    assert cts((10, 2)) == "B10"
+    assert cts((24, 2)) == "B24"
+    assert cts((39, 2)) == "B39"
+    assert cts((1, 27)) == "AA1"
+    assert cts((1, 28)) == "AB1"
+    assert cts((1, float("inf"))) == "IV1"
 
 
 def test_merge():
@@ -52,7 +52,7 @@ def test_merge():
     r1.merge()
     r2 = Range("B1", "B5", ws)
     r2.merge()
-    eq_(len(ws.merges), 2)
+    assert len(ws.merges) == 2
 
 
 def test_horizontal_intersection():
@@ -60,8 +60,8 @@ def test_horizontal_intersection():
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "A3", ws)
     r2 = Range("A2", "A4", ws)
-    eq_(r1.intersects(r2), True)
-    eq_(r1.intersection(r2), Range("A2", "A3", ws))
+    assert r1.intersects(r2) == True
+    assert r1.intersection(r2) == Range("A2", "A3", ws)
 
 
 def test_vertical_intersection():
@@ -69,8 +69,8 @@ def test_vertical_intersection():
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "C1", ws)
     r2 = Range("B1", "D1", ws)
-    eq_(r1.intersects(r2), True)
-    eq_(r1.intersection(r2), Range("B1", "C1", ws))
+    assert r1.intersects(r2) == True
+    assert r1.intersection(r2) == Range("B1", "C1", ws)
 
 
 def test_rectangular_intersection():
@@ -78,8 +78,8 @@ def test_rectangular_intersection():
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "C3", ws)
     r2 = Range("B2", "D4", ws)
-    eq_(r1.intersects(r2), True)
-    eq_(r1.intersection(r2), Range("B2", "C3", ws))
+    assert r1.intersects(r2) == True
+    assert r1.intersection(r2) == Range("B2", "C3", ws)
 
 
 def test_no_intersection():
@@ -87,8 +87,8 @@ def test_no_intersection():
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "B2", ws)
     r2 = Range("C3", "D4", ws)
-    eq_(r1.intersects(r2), False)
-    eq_(r1.intersection(r2), None)
+    assert r1.intersects(r2) == False
+    assert r1.intersection(r2) == None
 
 
 def test_range_equal_to_none():
@@ -96,41 +96,41 @@ def test_range_equal_to_none():
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "C3", ws)
     r2 = Range("B2", "D4", ws)
-    eq_(r1.intersection(r2) == None, False)
+    assert (r1.intersection(r2) == None) == False
     ws2 = wb.new_sheet("test2")
     r3 = Range("A1", "C3", ws2)
-    eq_(r1.intersection(r3), None)
+    assert r1.intersection(r3) == None
 
 
 def test_range_equal_to_itself():
     wb = Workbook()
     ws = wb.new_sheet("Test")
     r1 = Range("A1", "C3", ws)
-    eq_(r1 != r1, False)
+    assert (r1 != r1) == False
 
 
-@raises(IndexError)
 def test_invalid_row():
-    wb = Workbook()
-    ws = wb.new_sheet("Test")
-    Range((0, 1), (100, 1), ws)
+    with pytest.raises(IndexError):
+        wb = Workbook()
+        ws = wb.new_sheet("Test")
+        Range((0, 1), (100, 1), ws)
 
 
-@raises(IndexError)
 def test_invalid_col():
-    wb = Workbook()
-    ws = wb.new_sheet("Test")
-    Range((1, 0), (100, 1), ws)
+    with pytest.raises(IndexError):
+        wb = Workbook()
+        ws = wb.new_sheet("Test")
+        Range((1, 0), (100, 1), ws)
 
 
-@raises(Exception)
 def test_coordinate():
-    wb = Workbook()
-    ws = wb.new_sheet("Test")
-    r = Range("A1", "A1", ws)
-    eq_(r.coordinate, "A1")
-    r = Range("A1", "A2", ws)
-    r.coordinate
+    with pytest.raises(Exception):
+        wb = Workbook()
+        ws = wb.new_sheet("Test")
+        r = Range("A1", "A1", ws)
+        assert r.coordinate == "A1"
+        r = Range("A1", "A2", ws)
+        r.coordinate
 
 
 """

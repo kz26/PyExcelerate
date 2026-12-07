@@ -3,7 +3,6 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import openpyxl
-from nose.tools import eq_
 
 from ..Workbook import Workbook
 
@@ -30,23 +29,23 @@ def test_dimension_is_written():
     root = _tags(output)
     tags = [child.tag[len(NS) :] for child in root]
     # CT_Worksheet is a sequence: dimension comes before sheetViews
-    eq_(tags.index("dimension"), tags.index("sheetViews") - 1, tags)
-    eq_(root.find(NS + "dimension").get("ref"), "A1:E100")
+    assert tags.index("dimension") == tags.index("sheetViews") - 1, tags
+    assert root.find(NS + "dimension").get("ref") == "A1:E100"
 
     # openpyxl's read-only mode sizes the sheet from <dimension>
     ws = openpyxl.load_workbook(output, read_only=True)["test"]
-    eq_((ws.max_row, ws.max_column), (100, 5))
-    eq_(ws.calculate_dimension(), "A1:E100")
+    assert (ws.max_row, ws.max_column) == (100, 5)
+    assert ws.calculate_dimension() == "A1:E100"
 
 
 def test_dimension_includes_sparse_cells():
     wb = Workbook()
     ws = wb.new_sheet("test", data=[[1, 2]])
     ws.set_cell_value(7, 4, "x")
-    eq_(_tags(_save(wb)).find(NS + "dimension").get("ref"), "A1:D7")
+    assert _tags(_save(wb)).find(NS + "dimension").get("ref") == "A1:D7"
 
 
 def test_dimension_of_empty_sheet():
     wb = Workbook()
     wb.new_sheet("test")
-    eq_(_tags(_save(wb)).find(NS + "dimension").get("ref"), "A1")
+    assert _tags(_save(wb)).find(NS + "dimension").get("ref") == "A1"
