@@ -1,3 +1,5 @@
+from xml.sax.saxutils import escape
+
 from . import Utility
 import six
 
@@ -39,7 +41,10 @@ class Format(object):
         self._id = value + 1000
 
     def get_xml_string(self):
-        return '<numFmt numFmtId="%d" formatCode="%s"/>' % (self.id, self.format)
+        return '<numFmt numFmtId="%d" formatCode="%s"/>' % (
+            self.id,
+            escape(self.format, {'"': "&quot;"}),
+        )
 
     def __str__(self):
         return "Format: %s" % self.format

@@ -1,5 +1,6 @@
 Unreleased
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
+* Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
 
 0.10.0
 * Add support for XLSM files from PR #101 (thanks @caffeinatedMike)

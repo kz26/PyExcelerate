@@ -1,3 +1,5 @@
+from xml.sax.saxutils import escape
+
 import six
 from . import Utility
 from . import Color
@@ -34,7 +36,10 @@ class Font(object):
         self._color = color
 
     def get_xml_string(self):
-        tokens = ['<sz val="%d"/><name val="%s"/>' % (self.size, self.family)]
+        tokens = [
+            '<sz val="%d"/><name val="%s"/>'
+            % (self.size, escape(self.family, {'"': "&quot;"}))
+        ]
         # sure, we could do this with an enum, but this is faster :D
         if self.bold:
             tokens.append("<b/>")
