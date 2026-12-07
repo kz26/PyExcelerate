@@ -1,6 +1,5 @@
 from . import Font, Fill, Format, Alignment, Borders
 from . import Utility
-import six
 
 
 class Style(object):

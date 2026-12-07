@@ -3,9 +3,8 @@ import re
 import string
 from collections import OrderedDict
 
-import six
 from . import Font, Fill, Format, Style, DataTypes
-from six.moves import reduce
+from functools import reduce
 
 #
 # Kevin and Kevin's fair warning: this class has been insanely optimized for speed. It is intended
@@ -49,12 +48,12 @@ class Range(object):
     def __init__(self, start, end, worksheet, validate=True):
         self._start = (
             Range.string_to_coordinate(start)
-            if validate and isinstance(start, six.string_types)
+            if validate and isinstance(start, str)
             else start
         )
         self._end = (
             Range.string_to_coordinate(end)
-            if validate and isinstance(end, six.string_types)
+            if validate and isinstance(end, str)
             else end
         )
         # Following http://office.microsoft.com/en-ca/excel-help/excel-specifications-and-limits-HA103980614.aspx
@@ -250,7 +249,7 @@ class Range(object):
     def __getitem__(self, key):
         if self.is_row:
             # return the key'th column
-            if isinstance(key, six.string_types):
+            if isinstance(key, str):
                 key = Range.string_to_coordinate(key)
             return Range((self.x, key), (self.x, key), self.worksheet, validate=False)
         elif self.is_column:

@@ -1,7 +1,6 @@
 from xml.sax.saxutils import escape
 
 from . import Utility
-import six
 
 
 class Format(object):

@@ -1,13 +1,13 @@
 from . import Worksheet
 from .Writer import Writer
 from . import Utility
-import six
 import time
 from typing import (
     TYPE_CHECKING,
     Any,
     Dict,
     IO,
+    Iterable,
     Iterator,
     List,
     Optional,
@@ -32,9 +32,9 @@ class Workbook(object):
     __slots__ = ("_worksheets", "_styles", "_items", "_has_macros", "_encoding", "_writer")
 
     def __init__(self, encoding: str = "utf-8") -> None:
-        self._worksheets = []  # type: List[Worksheet.Worksheet]
-        self._styles = []  # type: List[Style]
-        self._items = {}  # type: Dict[str, List[Any]]  # lists of fonts, fills, etc.
+        self._worksheets: List[Worksheet.Worksheet] = []
+        self._styles: List[Style] = []
+        self._items: Dict[str, List[Any]] = {}  # lists of fonts, fills, etc.
         self._has_macros = False
         self._encoding = encoding
         self._writer = Writer(self)
@@ -51,7 +51,7 @@ class Workbook(object):
     def new_sheet(
         self,
         sheet_name: str,
-        data: Optional[List[List[Any]]] = None,
+        data: Optional[Iterable[Iterable[Any]]] = None,
         force_name: bool = False,
         hidden: bool = False,
     ) -> Worksheet.Worksheet:
@@ -83,10 +83,10 @@ class Workbook(object):
 
     def _align_styles(self) -> None:
         Utility.YOLO = True
-        items = dict(
+        items: Dict[str, Any] = dict(
             [(x, {}) for x in Workbook.STYLE_ATTRIBUTE_MAP.keys()]
-        )  # type: Dict[str, Any]
-        styles = {}  # type: Dict[Style, int]
+        )
+        styles: Dict[Style, int] = {}
         for index, style in enumerate(self._styles):
             # compress style
             if not style.is_default:
@@ -123,7 +123,7 @@ class Workbook(object):
         self, filename_or_filehandle: Union[str, IO[bytes]], has_macros: bool = False
     ) -> None:
         self._has_macros = has_macros
-        if isinstance(filename_or_filehandle, six.string_types):
+        if isinstance(filename_or_filehandle, str):
             with open(filename_or_filehandle, "wb") as fp:
                 self._save(fp)
         else:

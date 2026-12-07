@@ -2,7 +2,6 @@ from ..Panes import Panes
 from ..Workbook import Workbook
 
 import pytest
-from pyexcelerate.Utility import to_unicode
 
 
 def test_panes_boolean():
@@ -13,15 +12,15 @@ def test_panes_boolean():
 
 def test_panes_output():
     assert (
-        to_unicode('<pane state="frozen" topLeftCell="A2" ySplit="1"/>')
+        '<pane state="frozen" topLeftCell="A2" ySplit="1"/>'
         == Panes(y=1).get_xml()
     )
     assert (
-        to_unicode('<pane topLeftCell="B1" xSplit="1"/>')
+        '<pane topLeftCell="B1" xSplit="1"/>'
         == Panes(x=1, freeze=False).get_xml()
     )
     assert (
-        to_unicode('<pane state="frozen" topLeftCell="C3" xSplit="2" ySplit="2"/>')
+        '<pane state="frozen" topLeftCell="C3" xSplit="2" ySplit="2"/>'
         == Panes(x=2, y=2).get_xml()
     )
 

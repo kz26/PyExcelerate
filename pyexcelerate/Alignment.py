@@ -1,4 +1,3 @@
-import six
 from . import Utility
 from . import Color
 
