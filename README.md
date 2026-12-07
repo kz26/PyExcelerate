@@ -2,7 +2,6 @@
 
 Accelerated Excel XLSX writing library for Python
 
-[![coverage-status](https://coveralls.io/repos/kz26/PyExcelerate/badge.svg)](https://coveralls.io/r/kz26/PyExcelerate) 
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pyexcelerate)
 ![PyPI - Version](https://img.shields.io/pypi/v/pyexcelerate)
 
