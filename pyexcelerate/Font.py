@@ -37,7 +37,7 @@ class Font(object):
 
     def get_xml_string(self):
         tokens = [
-            '<sz val="%d"/><name val="%s"/>'
+            '<sz val="%g"/><name val="%s"/>'
             % (self.size, escape(self.family, {'"': "&quot;"}))
         ]
         # sure, we could do this with an enum, but this is faster :D
@@ -112,7 +112,7 @@ class Font(object):
         )
 
     def __str__(self):
-        tokens = ["%s, %dpt" % (self.family, self.size)]
+        tokens = ["%s, %gpt" % (self.family, self.size)]
         # sure, we could do this with an enum, but this is faster :D
         if self.bold:
             tokens.append("b")
