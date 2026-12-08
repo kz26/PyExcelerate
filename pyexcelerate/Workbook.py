@@ -8,6 +8,7 @@ from typing import (
     Any,
     Dict,
     IO,
+    Iterable,
     Iterator,
     List,
     Optional,
@@ -51,7 +52,7 @@ class Workbook(object):
     def new_sheet(
         self,
         sheet_name: str,
-        data: Optional[List[List[Any]]] = None,
+        data: Optional[Iterable[Iterable[Any]]] = None,
         force_name: bool = False,
         hidden: bool = False,
     ) -> Worksheet.Worksheet:
@@ -110,7 +111,7 @@ class Workbook(object):
 
     def __getattr__(self, name: str) -> List[Any]:
         self._align_styles()
-        return self._items[name]
+        return cast(List[Any], self._items[name])
 
     def __len__(self) -> int:
         return len(self._worksheets)
