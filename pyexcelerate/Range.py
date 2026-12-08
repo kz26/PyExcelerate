@@ -6,6 +6,13 @@ from collections import OrderedDict
 import six
 from . import Font, Fill, Format, Style, DataTypes
 from six.moves import reduce
+from typing import TYPE_CHECKING, Any, Callable, Iterator, Optional, Tuple, Union, cast
+
+if TYPE_CHECKING:
+    from .Worksheet import Worksheet
+
+# A position is a (row, column) tuple; a whole row/column uses float("inf") for the open end
+Coordinate = Tuple[Any, Any]
 
 #
 # Kevin and Kevin's fair warning: this class has been insanely optimized for speed. It is intended
@@ -46,16 +53,24 @@ class Range(object):
         "width",
     )
 
-    def __init__(self, start, end, worksheet, validate=True):
-        self._start = (
+    def __init__(
+        self,
+        start: Union[str, Coordinate],
+        end: Union[str, Coordinate],
+        worksheet: "Worksheet",
+        validate: bool = True,
+    ) -> None:
+        self._start = cast(
+            Coordinate,
             Range.string_to_coordinate(start)
             if validate and isinstance(start, six.string_types)
-            else start
+            else start,
         )
-        self._end = (
+        self._end = cast(
+            Coordinate,
             Range.string_to_coordinate(end)
             if validate and isinstance(end, six.string_types)
-            else end
+            else end,
         )
         # Following http://office.microsoft.com/en-ca/excel-help/excel-specifications-and-limits-HA103980614.aspx
         if (
@@ -88,14 +103,14 @@ class Range(object):
             worksheet._columns = max(worksheet._columns, self.y)
 
     @property
-    def coordinate(self):
+    def coordinate(self) -> Coordinate:
         if self.is_cell:
             return self._start
         else:
             raise Exception("Non-singleton range selected")
 
     @property
-    def style(self):
+    def style(self) -> Any:
         if self.is_row:
             return self.__get_attr(
                 self.worksheet.get_cell_style,
@@ -106,31 +121,31 @@ class Range(object):
         )
 
     @style.setter
-    def style(self, data):
+    def style(self, data: Any) -> None:
         self.__set_attr(self.worksheet.set_cell_style, data)
 
     @property
-    def value(self):
+    def value(self) -> Any:
         return self.__get_attr(self.worksheet.get_cell_value)
 
     @value.setter
-    def value(self, data):
+    def value(self, data: Any) -> None:
         self.__set_attr(self.worksheet.set_cell_value, data)
 
     # this class permits doing things like range().style.font.bold = True
     class AttributeInterceptor(object):
-        def __init__(self, parent, attribute=""):
+        def __init__(self, parent: Any, attribute: str = "") -> None:
             self.__dict__["_parent"] = parent
             self.__dict__["_attribute"] = attribute
 
-        def __getattr__(self, name):
+        def __getattr__(self, name: str) -> Any:
             if self._attribute == "":
                 return Range.AttributeInterceptor(self._parent, name)
             return Range.AttributeInterceptor(
                 self._parent, "%s.%s" % (self._attribute, name)
             )
 
-        def __setattr__(self, name, value):
+        def __setattr__(self, name: str, value: Any) -> None:
             if isinstance(self._parent, Style.Style):
                 setattr(
                     reduce(getattr, self._attribute.split("."), self._parent),
@@ -144,7 +159,7 @@ class Range(object):
                     )
 
     # note that these are not the python __getattr__/__setattr__
-    def __get_attr(self, method, default=None):
+    def __get_attr(self, method: Callable[..., Any], default: Any = None) -> Any:
         if self.is_cell:
             for merge in self.worksheet.merges:
                 if self in merge:
@@ -155,7 +170,7 @@ class Range(object):
         else:
             raise Exception("Non-singleton range selected")
 
-    def __set_attr(self, method, data):
+    def __set_attr(self, method: Callable[..., Any], data: Any) -> None:
         if self.is_cell:
             for merge in self.worksheet.merges:
                 if self in merge:
@@ -186,7 +201,7 @@ class Range(object):
                     % (len(data), self.height)
                 )
 
-    def intersection(self, range):
+    def intersection(self, range: "Range") -> Optional["Range"]:
         """
 		Calculates the intersection with another range object
 		"""
@@ -204,50 +219,51 @@ class Range(object):
 
     __and__ = intersection
 
-    def intersects(self, range):
+    def intersects(self, range: "Range") -> bool:
         return self.intersection(range) is not None
 
-    def merge(self):
+    def merge(self) -> None:
         self.worksheet.add_merge(self)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator["Range"]:
         if self.is_row or self.is_column:
             raise Exception("Can't iterate over an infinite row/column")
         for x in range(self._start[0], self._end[0] + 1):
             for y in range(self._start[1], self._end[1] + 1):
                 yield Range((x, y), (x, y), self.worksheet, validate=False)
 
-    def __contains__(self, item):
+    def __contains__(self, item: "Range") -> bool:
         return self.intersection(item) == item
 
-    def __hash__(self):
-        def hash(val):
+    def __hash__(self) -> int:
+        def hash(val: Coordinate) -> Any:
             return val[0] << 8 + val[1]
 
         return hash(self._start) << 24 + hash(self._end)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             Range.coordinate_to_string(self._start)
             + ":"
             + Range.coordinate_to_string(self._end)
         )
 
-    def __len__(self):
+    def __len__(self) -> int:
         if self._start[0] == self._end[0]:
             return self.width
         else:
             return self.height
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if other is None:
             return False
+        other = cast(Range, other)
         return self._start == other._start and self._end == other._end
 
-    def __ne__(self, other):
+    def __ne__(self, other: object) -> bool:
         return not (self == other)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: Union[int, str]) -> "Range":
         if self.is_row:
             # return the key'th column
             if isinstance(key, six.string_types):
@@ -259,23 +275,23 @@ class Range(object):
         else:
             raise Exception("Selection not valid")
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: int, value: Any) -> None:
         if self.is_row:
             self.worksheet.set_cell_value(self.x, key, value)
         else:
             raise Exception("Couldn't set that")
 
     @staticmethod
-    def string_to_coordinate(s):
+    def string_to_coordinate(s: str) -> Any:
         # Convert a base-26 name to a coordinate (or integer if column)
-        col, num = RE_COLUMN_ROW.match(s).groups()
+        col, num = cast("re.Match[str]", RE_COLUMN_ROW.match(s)).groups()
         if num:
             return (int(num), COLUMN2COORD[col])
         else:
             return COLUMN2COORD[col]
 
     @staticmethod
-    def coordinate_to_string(coord):
+    def coordinate_to_string(coord: Coordinate) -> str:
         # Convert a coordinate to a base-26 name
         row, col = coord
         try:
