@@ -4,7 +4,8 @@ import string
 from collections import OrderedDict
 
 import six
-from . import Font, Fill, Format, Style, DataTypes
+from . import Font, Fill, Format, DataTypes
+from .Style import Style
 from six.moves import reduce
 from typing import TYPE_CHECKING, Any, Callable, Iterator, Optional, Tuple, Union, cast
 
@@ -147,7 +148,7 @@ class Range(object):
             )
 
         def __setattr__(self, name: str, value: Any) -> None:
-            if isinstance(self._parent, Style.Style):
+            if isinstance(self._parent, Style):
                 setattr(
                     reduce(getattr, self._attribute.split("."), self._parent),
                     name,
@@ -178,7 +179,7 @@ class Range(object):
                     method(merge._start[0], merge._start[1], data)
                     return
             method(self.x, self.y, data)
-        elif self.is_row and isinstance(data, Style.Style):
+        elif self.is_row and isinstance(data, Style):
             # Applying a row style
             self.worksheet.set_row_style(self.x, data)
         elif DataTypes.DataTypes.get_type(data) != DataTypes.DataTypes.ERROR:
