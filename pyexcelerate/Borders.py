@@ -1,54 +1,64 @@
 import six
 from . import Utility
 from . import Border
+from typing import TYPE_CHECKING, Any, Callable, Optional, cast
+
+if TYPE_CHECKING:
+    from .Border import Border as BorderType
 
 
 class Borders(object):
     __slots__ = ("_left", "_right", "_top", "_bottom", "id")
 
-    def __init__(self, left=None, right=None, top=None, bottom=None):
+    def __init__(
+        self,
+        left: Optional["BorderType"] = None,
+        right: Optional["BorderType"] = None,
+        top: Optional["BorderType"] = None,
+        bottom: Optional["BorderType"] = None,
+    ) -> None:
         self._left = left
         self._right = right
         self._top = top
         self._bottom = bottom
 
     @property
-    def left(self):
+    def left(self) -> "BorderType":
         return Utility.lazy_get(self, "_left", Border.Border())
 
     @left.setter
-    def left(self, value):
+    def left(self, value: Optional["BorderType"]) -> None:
         Utility.lazy_set(self, "_left", None, value)
 
     @property
-    def right(self):
+    def right(self) -> "BorderType":
         return Utility.lazy_get(self, "_right", Border.Border())
 
     @right.setter
-    def right(self, value):
+    def right(self, value: Optional["BorderType"]) -> None:
         Utility.lazy_set(self, "_right", None, value)
 
     @property
-    def top(self):
+    def top(self) -> "BorderType":
         return Utility.lazy_get(self, "_top", Border.Border())
 
     @top.setter
-    def top(self, value):
+    def top(self, value: Optional["BorderType"]) -> None:
         Utility.lazy_set(self, "_top", None, value)
 
     @property
-    def bottom(self):
+    def bottom(self) -> "BorderType":
         return Utility.lazy_get(self, "_bottom", Border.Border())
 
     @bottom.setter
-    def bottom(self, value):
+    def bottom(self, value: Optional["BorderType"]) -> None:
         Utility.lazy_set(self, "_bottom", None, value)
 
     @property
-    def is_default(self):
+    def is_default(self) -> bool:
         return not (self._left or self._right or self._top or self._bottom)
 
-    def get_xml_string(self):
+    def get_xml_string(self) -> str:
         tokens = ["<border>"]
         if self._left:
             tokens.append(
@@ -81,16 +91,18 @@ class Borders(object):
         tokens.append("</border>")
         return "".join(tokens)
 
-    def __or__(self, other):
+    def __or__(self, other: "Borders") -> "Borders":
         return self._binary_operation(other, Utility.nonboolean_or)
 
-    def __and__(self, other):
+    def __and__(self, other: "Borders") -> "Borders":
         return self._binary_operation(other, Utility.nonboolean_and)
 
-    def __xor__(self, other):
+    def __xor__(self, other: "Borders") -> "Borders":
         return self._binary_operation(other, Utility.nonboolean_xor)
 
-    def _binary_operation(self, other, operation):
+    def _binary_operation(
+        self, other: "Borders", operation: Callable[..., Any]
+    ) -> "Borders":
         return Borders(
             top=operation(self._top, other._top, None),
             left=operation(self._left, other._left, None),
@@ -98,9 +110,10 @@ class Borders(object):
             bottom=operation(self._bottom, other._bottom, None),
         )
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if other is None:
             return self.is_default
+        other = cast(Borders, other)
         return (
             self._right == other._right
             and self._bottom == other._bottom
@@ -108,5 +121,5 @@ class Borders(object):
             and self._left == other._left
         )
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash((self._top, self._left))
