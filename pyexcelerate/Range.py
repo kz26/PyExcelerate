@@ -95,8 +95,9 @@ class Range(object):
             and self._start[0] == 1
         )
 
-        self.x = self._start[0] if self.is_row or self.is_cell else None
-        self.y = self._start[1] if self.is_column or self.is_cell else None
+        # None unless the range is a single row/column/cell
+        self.x: Any = self._start[0] if self.is_row or self.is_cell else None
+        self.y: Any = self._start[1] if self.is_column or self.is_cell else None
         self.height = self._end[0] - self._start[0] + 1
         self.width = self._end[1] - self._start[1] + 1
         if self.is_cell:
