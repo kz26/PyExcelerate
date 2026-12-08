@@ -71,8 +71,9 @@ def test_formula_illegal_xml_chars_are_replaced(formula, expected, styled):
     with ZipFile(output) as archive:
         # a control character left in the XML makes the whole sheet unreadable
         tree = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
-    cell = tree.find("s:sheetData/s:row/s:c", NAMESPACE)
-    assert cell.find("s:f", NAMESPACE).text == expected
+    element = tree.find("s:sheetData/s:row/s:c/s:f", NAMESPACE)
+    assert element is not None
+    assert element.text == expected
     output.seek(0)
     loaded = openpyxl.load_workbook(output, data_only=False)
     assert loaded["Formulas"]["A1"].value == "=" + expected
