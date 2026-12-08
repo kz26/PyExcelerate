@@ -47,25 +47,11 @@
         "lineCount": 1
       }
     ],
-    "pyexcelerate/Format.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 19,
-        "endColumn": 30,
-        "lineCount": 1
-      }
-    ],
     "pyexcelerate/Range.py": [
       {
         "rule": "import-not-found",
         "startColumn": 5,
         "endColumn": 14,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 57,
-        "endColumn": 63,
         "lineCount": 1
       },
       {
@@ -78,12 +64,6 @@
         "rule": "missing-attribute",
         "startColumn": 46,
         "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 19,
-        "endColumn": 48,
         "lineCount": 1
       }
     ],
@@ -124,56 +104,6 @@
         "rule": "invalid-assignment",
         "startColumn": 12,
         "endColumn": 80,
-        "lineCount": 1
-      }
-    ],
-    "pyexcelerate/Worksheet.py": [
-      {
-        "rule": "missing-attribute",
-        "startColumn": 22,
-        "endColumn": 33,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 33,
-        "endColumn": 44,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 42,
-        "endColumn": 53,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 61,
-        "endColumn": 74,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 40,
-        "endColumn": 53,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 38,
-        "endColumn": 49,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 36,
-        "endColumn": 47,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 36,
-        "endColumn": 47,
         "lineCount": 1
       }
     ],

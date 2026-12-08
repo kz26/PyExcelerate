@@ -24,9 +24,12 @@ from typing import (
     cast,
 )
 
-from . import Format, Panes, Range, Style
+from . import Range
 from .Color import Color
 from .DataTypes import DataTypes
+from .Format import Format
+from .Panes import Panes
+from .Style import Style
 from .Utility import to_unicode
 
 if TYPE_CHECKING:
@@ -116,7 +119,7 @@ class Worksheet(object):
         self._parent = workbook
         self._merges: List["RangeType"] = []  # list of Range objects
         self._attributes: Dict[str, Any] = {}
-        self._panes = Panes.Panes()
+        self._panes = Panes()
         self._show_grid_lines = True
         self._tab_color: Optional[Color] = None
         self.hidden = hidden
@@ -153,7 +156,7 @@ class Worksheet(object):
 
     @panes.setter
     def panes(self, panes: Any) -> None:  # validated at runtime
-        if not isinstance(panes, Panes.Panes):
+        if not isinstance(panes, Panes):
             raise TypeError("Worksheet.panes must be of type Panes")
         self._panes = panes
 
@@ -222,14 +225,14 @@ class Worksheet(object):
         if DataTypes.get_type(value) == DataTypes.DATE:
             style = self._styles[x].get(y)
             if style is None:
-                self.set_cell_style(x, y, Style.Style(format=Format.Format("yyyy-mm-dd")))
+                self.set_cell_style(x, y, Style(format=Format("yyyy-mm-dd")))
             elif style._format is None:
                 # the style may be shared with other cells, so use a copy
                 # with the date format, one per style to keep dedup fast
                 cached = self._date_styles.get(id(style))
                 if cached is None:
                     date_style = copy.copy(style)
-                    date_style.format = Format.Format("yyyy-mm-dd")
+                    date_style.format = Format("yyyy-mm-dd")
                     # keep style alive so its id is not reused
                     cached = self._date_styles[id(style)] = (style, date_style)
                 self.set_cell_style(x, y, cached[1])
@@ -241,7 +244,7 @@ class Worksheet(object):
 
     def get_cell_style(self, x: int, y: int) -> "StyleType":
         if y not in self._styles[x]:
-            self.set_cell_style(x, y, Style.Style())
+            self.set_cell_style(x, y, Style())
         return self._styles[x][y]
 
     def set_cell_style(self, x: int, y: int, value: "StyleType") -> None:
@@ -252,7 +255,7 @@ class Worksheet(object):
 
     def get_row_style(self, row: int) -> "StyleType":
         if row not in self._row_styles:
-            self.set_row_style(row, Style.Style())
+            self.set_row_style(row, Style())
         return self._row_styles[row]
 
     def set_row_style(
@@ -267,7 +270,7 @@ class Worksheet(object):
 
     def get_col_style(self, col: int) -> "StyleType":
         if col not in self._col_styles:
-            self.set_col_style(col, Style.Style())
+            self.set_col_style(col, Style())
         return self._col_styles[col]
 
     def set_col_style(
@@ -335,7 +338,7 @@ class Worksheet(object):
         if style.size == -1:
             size = 0
 
-            def get_size(v):
+            def get_size(v: Any) -> float:
                 if isinstance(v, six.string_types):
                     v = to_unicode(v)
                 else:
