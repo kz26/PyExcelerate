@@ -1,7 +1,8 @@
 import six
+from typing import Any
 
 
-def nonboolean_or(left, right, default=False):
+def nonboolean_or(left: Any, right: Any, default: Any = False) -> Any:
     if default == False:
         return left | right
     if left == default:
@@ -13,7 +14,7 @@ def nonboolean_or(left, right, default=False):
     )  # this scenario doesn't actually make sense, but it might be implemented
 
 
-def nonboolean_and(left, right, default=False):
+def nonboolean_and(left: Any, right: Any, default: Any = False) -> Any:
     if default == False:
         return left & right
     if left == right:
@@ -21,7 +22,7 @@ def nonboolean_and(left, right, default=False):
     return default
 
 
-def nonboolean_xor(left, right, default=False):
+def nonboolean_xor(left: Any, right: Any, default: Any = False) -> Any:
     if default == False:
         return left ^ right
     if left == default:
@@ -31,7 +32,7 @@ def nonboolean_xor(left, right, default=False):
     return default
 
 
-def lazy_get(self, attribute, default):
+def lazy_get(self: Any, attribute: str, default: Any) -> Any:
     value = getattr(self, attribute)
     if not value:
         setattr(self, attribute, default)
@@ -40,7 +41,7 @@ def lazy_get(self, attribute, default):
         return value
 
 
-def lazy_set(self, attribute, default, value):
+def lazy_set(self: Any, attribute: str, default: Any, value: Any) -> None:
     if value == default:
         setattr(self, attribute, default)
     else:
@@ -49,7 +50,7 @@ def lazy_set(self, attribute, default, value):
 
 if six.PY2:
 
-    def to_unicode(s):
+    def to_unicode(s: Any) -> Any:
         if type(s) == unicode:
             return s
         else:
@@ -58,7 +59,7 @@ if six.PY2:
 
 else:
 
-    def to_unicode(s):
+    def to_unicode(s: Any) -> Any:
         return s
 
 
