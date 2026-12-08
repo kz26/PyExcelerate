@@ -283,7 +283,10 @@ class Worksheet(object):
             else:
                 z = '"><v>%s</v></c>' % (serial)
         elif type == DataTypes.FORMULA:
-            z = '"><f>%s</f></c>' % escape(cell[1:])  # Remove equals sign.
+            z = '"><f>%s</f></c>' % escape(
+                # Remove equals sign.
+                _illegal_xml_chars_RE.sub(u"\uFFFD", cell[1:])
+            )
         elif type == DataTypes.BOOLEAN:
             z = '" t="b"><v>%d</v></c>' % (cell)
 
