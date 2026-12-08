@@ -3,6 +3,7 @@ import warnings
 from datetime import date, datetime, time
 
 import six
+from typing import Any, Union
 
 try:
     import numpy as np
@@ -26,7 +27,7 @@ class DataTypes(object):
     _numberTypes = six.integer_types + (float, complex, decimal.Decimal)
 
     @staticmethod
-    def get_type(value):
+    def get_type(value: Any) -> int:
         # Using value.__class__ over isinstance for speed
         if value.__class__ in six.string_types:
             if len(value) > 0 and value[0] == "=":
@@ -58,7 +59,7 @@ class DataTypes(object):
             return DataTypes.ERROR
 
     @staticmethod
-    def to_excel_date(d):
+    def to_excel_date(d: Union[datetime, date, time]) -> float:
         if isinstance(d, datetime):
             if d.tzinfo is not None:
                 warnings.warn(
