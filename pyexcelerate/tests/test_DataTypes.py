@@ -63,6 +63,14 @@ def test_to_excel_date():
     assert DataTypes.to_excel_date(datetime(1900, 3, 1, 0, 0, 0)) == 61.0
 
 
+def test_to_excel_date_time_on_1900_02_28():
+    # serial 60 is Excel's nonexistent 1900-02-29, so a time later on
+    # 1900-02-28 must stay below 60
+    assert DataTypes.to_excel_date(datetime(1900, 2, 28, 12, 0, 0)) == 59.5
+    assert DataTypes.to_excel_date(datetime(1900, 2, 28, 23, 59, 59)) < 60
+    assert DataTypes.to_excel_date(datetime(1900, 3, 1, 12, 0, 0)) == 61.5
+
+
 def test_unicode_str():
     wb = Workbook()
     ws = wb.new_sheet("Unicode test")
