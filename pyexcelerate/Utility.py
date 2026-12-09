@@ -63,4 +63,4 @@ else:
         return s
 
 
-YOLO = False  # are we aligning?
+YOLO: bool = False  # are we aligning?

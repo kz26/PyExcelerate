@@ -72,7 +72,9 @@ class DataTypes(object):
                 / (60 * 60 * 24)
                 + 1
             )
-            return excel_date + (excel_date > 59)
+            # Excel counts a nonexistent 1900-02-29 as serial 60, so shift
+            # 1900-03-01 and later, but not a time later on 1900-02-28
+            return excel_date + (excel_date >= 60)
         elif isinstance(d, date):
             # this is why python sucks >.<
             return DataTypes.to_excel_date(datetime(*(d.timetuple()[:6])))

@@ -84,9 +84,9 @@ class Workbook(object):
 
     def _align_styles(self) -> None:
         Utility.YOLO = True
-        items = dict(
+        items: Dict[str, Any] = dict(
             [(x, {}) for x in Workbook.STYLE_ATTRIBUTE_MAP.keys()]
-        )  # type: Dict[str, Any]
+        )
         styles = {}  # type: Dict[Style, int]
         for index, style in enumerate(self._styles):
             # compress style
