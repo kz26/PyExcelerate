@@ -422,6 +422,16 @@ class Worksheet(object):
                 six.iteritems(self._sparse_cells),
             )
         )
+        # a row with a style but no cells still needs its <row> element, or the style is lost
+        styled_rows = sorted(
+            r
+            for r, row_style in six.iteritems(self._row_styles)
+            if r >= len(self._dense_cells)
+            and r not in self._sparse_cells
+            and not row_style.is_default
+        )
+        if styled_rows:
+            sparse_rows = sorted(sparse_rows + [(r, {}) for r in styled_rows], key=lambda x: x[0])
         for x, row in itertools.chain(enumerate(self._dense_cells[1:], 1), sparse_rows):
             row_data = []
             dense_columns = enumerate(row[1:], 1) if x < len(self._dense_cells) else []
