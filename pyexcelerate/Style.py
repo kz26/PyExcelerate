@@ -1,4 +1,8 @@
-from . import Font, Fill, Format, Alignment, Borders
+from . import Borders
+from .Font import Font
+from .Fill import Fill
+from .Format import Format
+from .Alignment import Alignment
 from . import Utility
 import six
 from typing import Any, Callable, List, Optional, Tuple, cast
@@ -9,19 +13,19 @@ class Style(object):
 
     def __init__(
         self,
-        font: Optional[Font.Font] = None,
-        fill: Optional[Fill.Fill] = None,
-        format: Optional[Format.Format] = None,
-        alignment: Optional[Alignment.Alignment] = None,
+        font: Optional[Font] = None,
+        fill: Optional[Fill] = None,
+        format: Optional[Format] = None,
+        alignment: Optional[Alignment] = None,
         borders: Optional[Borders.Borders] = None,
         size: Optional[float] = None,
         data_type: Optional[int] = None,
         quote_prefix: Optional[bool] = None,
     ) -> None:
-        self._font = font  # type: Optional[Font.Font]
-        self._fill = fill  # type: Optional[Fill.Fill]
-        self._format = format  # type: Optional[Format.Format]
-        self._alignment = alignment  # type: Optional[Alignment.Alignment]
+        self._font = font  # type: Optional[Font]
+        self._fill = fill  # type: Optional[Fill]
+        self._format = format  # type: Optional[Format]
+        self._alignment = alignment  # type: Optional[Alignment]
         self._borders = borders  # type: Optional[Borders.Borders]
         self._size = size  # type: Optional[float]
         self._data_type = data_type  # type: Optional[int]
@@ -77,36 +81,36 @@ class Style(object):
         Utility.lazy_set(self, "_borders", None, value)
 
     @property
-    def alignment(self) -> Alignment.Alignment:
-        return Utility.lazy_get(self, "_alignment", Alignment.Alignment())
+    def alignment(self) -> Alignment:
+        return Utility.lazy_get(self, "_alignment", Alignment())
 
     @alignment.setter
-    def alignment(self, value: Optional[Alignment.Alignment]) -> None:
+    def alignment(self, value: Optional[Alignment]) -> None:
         Utility.lazy_set(self, "_alignment", None, value)
 
     @property
-    def format(self) -> Format.Format:
+    def format(self) -> Format:
         # don't use default because default should be const
-        return Utility.lazy_get(self, "_format", Format.Format())
+        return Utility.lazy_get(self, "_format", Format())
 
     @format.setter
-    def format(self, value: Optional[Format.Format]) -> None:
+    def format(self, value: Optional[Format]) -> None:
         Utility.lazy_set(self, "_format", None, value)
 
     @property
-    def font(self) -> Font.Font:
-        return Utility.lazy_get(self, "_font", Font.Font())
+    def font(self) -> Font:
+        return Utility.lazy_get(self, "_font", Font())
 
     @font.setter
-    def font(self, value: Optional[Font.Font]) -> None:
+    def font(self, value: Optional[Font]) -> None:
         Utility.lazy_set(self, "_font", None, value)
 
     @property
-    def fill(self) -> Fill.Fill:
-        return Utility.lazy_get(self, "_fill", Fill.Fill())
+    def fill(self) -> Fill:
+        return Utility.lazy_get(self, "_fill", Fill())
 
     @fill.setter
-    def fill(self, value: Optional[Fill.Fill]) -> None:
+    def fill(self, value: Optional[Fill]) -> None:
         Utility.lazy_set(self, "_fill", None, value)
 
     def get_xml_string(self) -> str:
