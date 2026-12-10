@@ -286,3 +286,46 @@ def test_auto_row_height_uses_the_font_size_of_each_cell():
     ws[1][2].style.font.size = 30
     ws.set_row_style(1, Style(size=-1))
     assert round(_row_heights(wb)[1], 2) == 40
+
+
+def _saved_sheet(wb):
+    stream = BytesIO()
+    wb.save(stream)
+    return openpyxl.load_workbook(stream).active
+
+
+def test_row_style_applies_to_rows_without_data():
+    # rows after the last row with data, and rows in a gap between sparse rows
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws[1][1].value = "data"
+    ws[2000][1].value = "far away"
+    ws.set_row_style(3, Style(fill=Fill(background=Color(255, 0, 0, 0))))
+    ws.set_row_style(5000, Style(size=40))
+    sheet = _saved_sheet(wb)
+    assert sheet.row_dimensions[3].fill.fgColor.rgb.endswith("FF0000")
+    assert sheet.row_dimensions[5000].height == 40
+    assert sheet["A1"].value == "data"
+    assert sheet["A2000"].value == "far away"
+
+
+def test_row_style_on_a_sheet_without_data():
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws.set_row_style(4, Style(size=30))
+    assert _saved_sheet(wb).row_dimensions[4].height == 30
+
+
+def test_row_style_without_cells_is_written_as_a_row_element():
+    import re
+    import zipfile
+
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws[1][1].value = "data"
+    ws.set_row_style(3, Style(fill=Fill(background=Color(255, 0, 0, 0))))
+    stream = BytesIO()
+    wb.save(stream)
+    xml = zipfile.ZipFile(stream).read("xl/worksheets/sheet1.xml").decode()
+    # an empty <row> with the same attributes a row with cells gets, and no <c> children
+    assert re.search(r'<row r="3" s="\d+" customFormat="1"[^>]*></row>', xml)

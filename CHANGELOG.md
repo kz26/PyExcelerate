@@ -1,4 +1,5 @@
 Unreleased
+* Keep a row's style on a row that has no cells, such as `set_row_style` on a row after the last cell or between two distant cells, instead of dropping the row from the file (#92).
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
 * Write fractional font sizes such as 10.5pt instead of truncating them to whole points.
