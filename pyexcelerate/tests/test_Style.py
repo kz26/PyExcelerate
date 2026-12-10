@@ -3,6 +3,7 @@
 import time
 from datetime import datetime
 from io import BytesIO
+from typing import Any, cast
 
 import openpyxl
 import pytest
@@ -80,7 +81,23 @@ def test_invalid_quote_prefix():
         a = Style()
         a.quote_prefix = True
         assert a.quote_prefix
-        a.quote_prefix = "some random nonsense"
+        a.quote_prefix = cast(Any, "some random nonsense")
+
+
+@pytest.mark.parametrize(
+    "name, component",
+    [
+        ("font", Font(bold=True)),
+        ("fill", Fill(background=Color(255, 0, 0))),
+        ("format", Format("0.00")),
+        ("alignment", Alignment(horizontal="right")),
+    ],
+)
+def test_style_component_types(name, component):
+    style = Style()
+    assert isinstance(getattr(style, name), type(component))
+    setattr(style, name, component)
+    assert getattr(style, name) is component
 
 
 def test_style_compression():
