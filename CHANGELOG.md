@@ -4,6 +4,7 @@ Unreleased
 * Write fractional font sizes such as 10.5pt instead of truncating them to whole points.
 * Write a time on 1900-02-28 on that day instead of on Excel's nonexistent 1900-02-29.
 * Keep border styles that differ only in line style, such as a thick and a dashed top border, instead of writing every such cell with the first one's border.
+* Write `numpy.bool_` values, such as those from a boolean DataFrame, as boolean cells instead of the text "True" or "False".
 
 0.10.0
 * Add support for XLSM files from PR #101 (thanks @caffeinatedMike)

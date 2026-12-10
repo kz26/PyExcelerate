@@ -53,6 +53,8 @@ class DataTypes(object):
             value, (np.floating, np.integer, np.complexfloating, np.unsignedinteger)
         ):
             return DataTypes.NUMBER
+        elif HAS_NUMPY and isinstance(value, np.bool_):
+            return DataTypes.BOOLEAN
         elif isinstance(value, (datetime, date, time)):
             return DataTypes.DATE
         else:
