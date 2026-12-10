@@ -4,6 +4,9 @@ from io import BytesIO
 
 import openpyxl
 
+from ..Border import Border
+from ..Borders import Borders
+from ..Color import Color
 from ..Font import Font
 from ..Format import Format
 from ..Style import Style
@@ -46,3 +49,19 @@ def test_fractional_font_size():
     sheet = _save_and_load(workbook)["Sheet1"]
     assert sheet["A1"].font.size == 10.5
     assert sheet["B1"].font.size == 12
+
+
+def test_border_styles_that_differ_only_in_style():
+    red = Color(255, 0, 0)
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[["text"] * 4])
+    ws.set_cell_style(1, 1, Style(borders=Borders(top=Border(style="thick"))))
+    ws.set_cell_style(1, 2, Style(borders=Borders(top=Border(style="dashed"))))
+    ws.set_cell_style(1, 3, Style(borders=Borders(bottom=Border(red, "thick"))))
+    ws.set_cell_style(1, 4, Style(borders=Borders(bottom=Border(red, "double"))))
+
+    sheet = _save_and_load(workbook)["Sheet1"]
+    assert sheet["A1"].border.top.style == "thick"
+    assert sheet["B1"].border.top.style == "dashed"
+    assert sheet["C1"].border.bottom.style == "thick"
+    assert sheet["D1"].border.bottom.style == "double"

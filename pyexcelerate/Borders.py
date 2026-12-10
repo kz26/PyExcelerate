@@ -122,4 +122,8 @@ class Borders(object):
         )
 
     def __hash__(self) -> int:
-        return hash((self._top, self._left))
+        # Border.__eq__ skips the border style while styles are aligned,
+        # so every side has to be hashed; empty borders equal None
+        if self.is_default:
+            return hash(None)
+        return hash((self._top, self._left, self._bottom, self._right))

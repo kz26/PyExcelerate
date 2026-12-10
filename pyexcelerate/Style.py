@@ -137,7 +137,7 @@ class Style(object):
 
     def __hash__(self) -> int:
         return hash((self._font, self._fill, self._format, self._alignment, 
-                     self._size, self._data_type, self._quote_prefix))
+                     self._borders, self._size, self._data_type, self._quote_prefix))
 
     def __eq__(self, other: object) -> bool:
         if other is None:
