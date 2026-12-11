@@ -44,6 +44,9 @@ dev = [{ include-group = "test" }, { include-group = "typecheck" }, "black"]
 [tool.setuptools.packages.find]
 include = ["pyexcelerate", "pyexcelerate.templates*"]
 
+[tool.setuptools.package-data]
+pyexcelerate = ["py.typed"]
+
 [tool.setuptools.dynamic]
 version = { attr = "pyexcelerate.version.__version__" }
 
