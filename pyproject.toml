@@ -38,7 +38,7 @@ test = [
     "openpyxl",
     "memory-profiler",
 ]
-typecheck = ["ty==1.2.0"]
+typecheck = ["ty==1.3.0"]
 dev = [{ include-group = "test" }, { include-group = "typecheck" }, "black"]
 
 [tool.setuptools.packages.find]
