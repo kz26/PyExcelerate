@@ -75,6 +75,9 @@ _illegal_ranges = [
 _illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
 
 
+INVALID_NAME_CHARACTERS = frozenset("\\/?*:[]")
+
+
 class Worksheet(object):
     __slots__ = (
         "_columns",
@@ -108,6 +111,11 @@ class Worksheet(object):
             # http://stackoverflow.com/questions/3681868/is-there-a-limit-on-an-excel-worksheets-name-length
             raise Exception(
                 "Excel does not permit worksheet names longer than 31 characters. Set force_name=True to disable this restriction."
+            )
+        if not force_name and any(char in name for char in INVALID_NAME_CHARACTERS):
+            # Excel cannot open a workbook with these characters in a sheet name
+            raise Exception(
+                "Excel does not permit the characters \\ / ? * : [ ] in worksheet names. Set force_name=True to disable this restriction."
             )
         self._name = name
         self._dense_cells: List[List[Any]] = [[]]
