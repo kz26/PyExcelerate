@@ -47,51 +47,61 @@
         "lineCount": 1
       }
     ],
-    "pyexcelerate/Format.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 19,
-        "endColumn": 30,
-        "lineCount": 1
-      }
-    ],
     "pyexcelerate/Range.py": [
       {
         "rule": "import-not-found",
         "startColumn": 5,
         "endColumn": 14,
         "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 57,
-        "endColumn": 63,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 40,
-        "endColumn": 51,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 46,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 19,
-        "endColumn": 48,
-        "lineCount": 1
       }
     ],
     "pyexcelerate/Style.py": [
       {
         "rule": "missing-attribute",
+        "startColumn": 23,
+        "endColumn": 32,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 23,
+        "endColumn": 32,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 25,
+        "endColumn": 38,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 28,
+        "endColumn": 47,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 27,
+        "endColumn": 46,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
         "startColumn": 52,
         "endColumn": 71,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 40,
+        "endColumn": 59,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 24,
+        "endColumn": 37,
         "lineCount": 1
       },
       {
@@ -102,78 +112,44 @@
       },
       {
         "rule": "missing-attribute",
-        "startColumn": 47,
-        "endColumn": 56,
+        "startColumn": 37,
+        "endColumn": 50,
         "lineCount": 1
       },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 47,
-        "endColumn": 56,
-        "lineCount": 1
-      }
-    ],
-    "pyexcelerate/Workbook.py": [
-      {
-        "rule": "invalid-assignment",
-        "startColumn": 8,
-        "endColumn": 20,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-assignment",
-        "startColumn": 12,
-        "endColumn": 80,
-        "lineCount": 1
-      }
-    ],
-    "pyexcelerate/Worksheet.py": [
       {
         "rule": "missing-attribute",
         "startColumn": 22,
-        "endColumn": 33,
+        "endColumn": 31,
         "lineCount": 1
       },
       {
         "rule": "missing-attribute",
-        "startColumn": 33,
+        "startColumn": 47,
+        "endColumn": 56,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 35,
         "endColumn": 44,
         "lineCount": 1
       },
       {
         "rule": "missing-attribute",
-        "startColumn": 42,
-        "endColumn": 53,
+        "startColumn": 22,
+        "endColumn": 31,
         "lineCount": 1
       },
       {
         "rule": "missing-attribute",
-        "startColumn": 61,
-        "endColumn": 74,
+        "startColumn": 47,
+        "endColumn": 56,
         "lineCount": 1
       },
       {
         "rule": "missing-attribute",
-        "startColumn": 40,
-        "endColumn": 53,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 38,
-        "endColumn": 49,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 36,
-        "endColumn": 47,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-attribute",
-        "startColumn": 36,
-        "endColumn": 47,
+        "startColumn": 35,
+        "endColumn": 44,
         "lineCount": 1
       }
     ],
@@ -462,6 +438,12 @@
       }
     ],
     "pyexcelerate/tests/test_Style.py": [
+      {
+        "rule": "invalid-assignment",
+        "startColumn": 25,
+        "endColumn": 47,
+        "lineCount": 1
+      },
       {
         "rule": "possibly-missing-submodule",
         "startColumn": 10,

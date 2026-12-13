@@ -6,6 +6,11 @@ from datetime import datetime
 import time
 from jinja2 import Environment, FileSystemLoader
 from . import Color
+from typing import IO, TYPE_CHECKING, Any, Dict, Optional, Union
+
+if TYPE_CHECKING:
+    from .Workbook import Workbook
+    from jinja2 import Template
 
 if getattr(sys, "frozen", False):
     _basedir = os.path.join(sys._MEIPASS, "pyexcelerate")
@@ -28,20 +33,22 @@ class Writer(object):
     _vbaProject_bin_file = os.path.join(_TEMPLATE_PATH, "xl/vbaProject.bin")
     __slots__ = ("workbook",)
 
-    def __init__(self, workbook):
+    def __init__(self, workbook: "Workbook") -> None:
         self.workbook = workbook
 
-    def _render_template_wb(self, template, extra_context=None):
-        context = {"workbook": self.workbook}
+    def _render_template_wb(
+        self, template: "Template", extra_context: Optional[Dict[str, Any]] = None
+    ) -> bytes:
+        context: Dict[str, Any] = {"workbook": self.workbook}
         if extra_context:
             context.update(extra_context)
         return template.render(context).encode("utf-8")
 
-    def _get_utc_now(self):
+    def _get_utc_now(self) -> str:
         now = datetime.utcnow()
         return now.strftime("%Y-%m-%dT%H:%M:00Z")
 
-    def save(self, file, **kwargs):
+    def save(self, file: Union[str, IO[bytes]], **kwargs: Any) -> None:
         zf = ZipFile(file, "w", ZIP_DEFLATED, **kwargs)
         zf.writestr(
             "docProps/app.xml", self._render_template_wb(self._docProps_app_template)

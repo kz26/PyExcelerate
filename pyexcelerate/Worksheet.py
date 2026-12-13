@@ -10,11 +10,33 @@ from datetime import datetime
 from xml.sax.saxutils import escape
 
 import six
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Dict,
+    ItemsView,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Tuple,
+    Union,
+    cast,
+)
 
-from . import Format, Panes, Range, Style
+from . import Range
 from .Color import Color
 from .DataTypes import DataTypes
+from .Format import Format
+from .Panes import Panes
+from .Style import Style
 from .Utility import to_unicode
+
+if TYPE_CHECKING:
+    from .Panes import Panes as PanesType
+    from .Range import Range as RangeType
+    from .Style import Style as StyleType
+    from .Workbook import Workbook
 
 # From https://stackoverflow.com/a/22273639/86433
 _illegal_unichrs = [
@@ -53,6 +75,9 @@ _illegal_ranges = [
 _illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
 
 
+INVALID_NAME_CHARACTERS = frozenset("\\/?*:[]")
+
+
 class Worksheet(object):
     __slots__ = (
         "_columns",
@@ -73,26 +98,38 @@ class Worksheet(object):
         "auto_filter",
     )
 
-    def __init__(self, name, workbook, data=None, force_name=False, hidden=False):
-        self._columns = 0  # cache this for speed
+    def __init__(
+        self,
+        name: str,
+        workbook: "Workbook",
+        data: Optional[Iterable[Any]] = None,
+        force_name: bool = False,
+        hidden: bool = False,
+    ) -> None:
+        self._columns: int = 0  # cache this for speed
         if len(name) > 31 and not force_name:
             # http://stackoverflow.com/questions/3681868/is-there-a-limit-on-an-excel-worksheets-name-length
             raise Exception(
                 "Excel does not permit worksheet names longer than 31 characters. Set force_name=True to disable this restriction."
             )
+        if not force_name and any(char in name for char in INVALID_NAME_CHARACTERS):
+            # Excel cannot open a workbook with these characters in a sheet name
+            raise Exception(
+                "Excel does not permit the characters \\ / ? * : [ ] in worksheet names. Set force_name=True to disable this restriction."
+            )
         self._name = name
-        self._dense_cells = [[]]
-        self._sparse_cells = collections.defaultdict(dict)
-        self._styles = collections.defaultdict(dict)
-        self._date_styles = {}
-        self._row_styles = {}
-        self._col_styles = {}
+        self._dense_cells: List[List[Any]] = [[]]
+        self._sparse_cells: Dict[int, Dict[int, Any]] = collections.defaultdict(dict)
+        self._styles: Dict[int, Dict[int, "StyleType"]] = collections.defaultdict(dict)
+        self._date_styles: Dict[int, Tuple["StyleType", "StyleType"]] = {}
+        self._row_styles: Dict[int, "StyleType"] = {}
+        self._col_styles: Dict[int, "StyleType"] = {}
         self._parent = workbook
-        self._merges = []  # list of Range objects
-        self._attributes = {}
-        self._panes = Panes.Panes()
+        self._merges: List["RangeType"] = []  # list of Range objects
+        self._attributes: Dict[str, Any] = {}
+        self._panes = Panes()
         self._show_grid_lines = True
-        self._tab_color = None
+        self._tab_color: Optional[Color] = None
         self.hidden = hidden
         self.auto_filter = False
         if data is not None:
@@ -108,7 +145,7 @@ class Worksheet(object):
                         self._sparse_cells[x][y] = cell
                         self._columns = max(self._columns, y)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: Union[int, slice]) -> "RangeType":
         if isinstance(key, slice):
             if key.step is not None and key.step > 1:
                 raise Exception("PyExcelerate doesn't support slicing with steps")
@@ -122,88 +159,88 @@ class Worksheet(object):
             )  # return a row range
 
     @property
-    def panes(self):
+    def panes(self) -> "PanesType":
         return self._panes
 
     @panes.setter
-    def panes(self, panes):
-        if not isinstance(panes, Panes.Panes):
+    def panes(self, panes: Any) -> None:  # validated at runtime
+        if not isinstance(panes, Panes):
             raise TypeError("Worksheet.panes must be of type Panes")
         self._panes = panes
 
     @property
-    def col_styles(self):
+    def col_styles(self) -> ItemsView[int, "StyleType"]:
         return self._col_styles.items()
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     @property
-    def merges(self):
+    def merges(self) -> List["RangeType"]:
         return self._merges
 
     @property
-    def num_rows(self):
+    def num_rows(self) -> int:
         return max(
             len(self._dense_cells) - 1,
             max(six.iterkeys(self._sparse_cells)) if len(self._sparse_cells) > 0 else 0,
         )
 
     @property
-    def num_columns(self):
+    def num_columns(self) -> int:
         return self._columns
 
     @property
-    def show_grid_lines(self):
+    def show_grid_lines(self) -> bool:
         return self._show_grid_lines
 
     @show_grid_lines.setter
-    def show_grid_lines(self, show_grid_lines):
+    def show_grid_lines(self, show_grid_lines: bool) -> None:
         self._show_grid_lines = show_grid_lines
 
     @property
-    def tab_color(self):
+    def tab_color(self) -> Optional[Color]:
         return self._tab_color
 
     @tab_color.setter
-    def tab_color(self, tab_color):
+    def tab_color(self, tab_color: Any) -> None:  # validated at runtime
         if tab_color is not None and not isinstance(tab_color, Color):
             raise TypeError("Worksheet.tab_color must be of type Color or None")
         self._tab_color = tab_color
 
-    def cell(self, name):
+    def cell(self, name: str) -> "RangeType":
         # convenience method
         return self.range(name, name)
 
-    def range(self, start, end):
+    def range(self, start: str, end: str) -> "RangeType":
         # convenience method
         return Range.Range(start, end, self)
 
-    def add_merge(self, range):
+    def add_merge(self, range: "RangeType") -> None:
         for merge in self._merges:
             if range.intersects(merge):
                 raise Exception("Invalid merge, intersects existing")
         self._merges.append(range)
 
-    def get_cell_value(self, x, y):
+    def get_cell_value(self, x: int, y: int) -> Any:
         if x < len(self._dense_cells) and y < len(self._dense_cells[x]):
             return self._dense_cells[x][y]
         # Fallback to sparse cells
         return self._sparse_cells[x].get(y)
 
-    def set_cell_value(self, x, y, value):
+    def set_cell_value(self, x: int, y: int, value: Any) -> None:
         if DataTypes.get_type(value) == DataTypes.DATE:
             style = self._styles[x].get(y)
             if style is None:
-                self.set_cell_style(x, y, Style.Style(format=Format.Format("yyyy-mm-dd")))
+                self.set_cell_style(x, y, Style(format=Format("yyyy-mm-dd")))
             elif style._format is None:
                 # the style may be shared with other cells, so use a copy
                 # with the date format, one per style to keep dedup fast
                 cached = self._date_styles.get(id(style))
                 if cached is None:
                     date_style = copy.copy(style)
-                    date_style.format = Format.Format("yyyy-mm-dd")
+                    date_style.format = Format("yyyy-mm-dd")
                     # keep style alive so its id is not reused
                     cached = self._date_styles[id(style)] = (style, date_style)
                 self.set_cell_style(x, y, cached[1])
@@ -213,48 +250,54 @@ class Worksheet(object):
             self._sparse_cells[x][y] = value
         self._columns = max(self._columns, y)
 
-    def get_cell_style(self, x, y):
+    def get_cell_style(self, x: int, y: int) -> "StyleType":
         if y not in self._styles[x]:
-            self.set_cell_style(x, y, Style.Style())
+            self.set_cell_style(x, y, Style())
         return self._styles[x][y]
 
-    def set_cell_style(self, x, y, value):
+    def set_cell_style(self, x: int, y: int, value: "StyleType") -> None:
         self._styles[x][y] = value
         self._parent.add_style(value)
         if self.get_cell_value(x, y) is None:
             self.set_cell_value(x, y, "")
 
-    def get_row_style(self, row):
+    def get_row_style(self, row: int) -> "StyleType":
         if row not in self._row_styles:
-            self.set_row_style(row, Style.Style())
+            self.set_row_style(row, Style())
         return self._row_styles[row]
 
-    def set_row_style(self, row, value):
+    def set_row_style(
+        self, row: Union[int, Iterable[int]], value: "StyleType"
+    ) -> None:
         if hasattr(row, "__iter__"):
-            for r in row:
+            for r in cast(Iterable[int], row):
                 self.set_row_style(r, value)
         else:
             self._row_styles[row] = value
             self.workbook.add_style(value)
 
-    def get_col_style(self, col):
+    def get_col_style(self, col: int) -> "StyleType":
         if col not in self._col_styles:
-            self.set_col_style(col, Style.Style())
+            self.set_col_style(col, Style())
         return self._col_styles[col]
 
-    def set_col_style(self, col, value):
+    def set_col_style(
+        self, col: Union[int, Iterable[int]], value: "StyleType"
+    ) -> None:
         if hasattr(col, "__iter__"):
-            for c in col:
+            for c in cast(Iterable[int], col):
                 self.set_col_style(c, value)
         else:
             self._col_styles[col] = value
             self.workbook.add_style(value)
 
     @property
-    def workbook(self):
+    def workbook(self) -> "Workbook":
         return self._parent
 
-    def __get_cell_data(self, cell, x, y, style):
+    def __get_cell_data(
+        self, cell: Any, x: int, y: int, style: Optional["StyleType"]
+    ) -> str:
         if cell is None:
             return ""  # no cell data
         # boolean values are treated oddly in dictionaries, manually override
@@ -299,14 +342,14 @@ class Worksheet(object):
         else:
             return '<c r="%s%s' % (Range.Range.coordinate_to_string((x, y)), z)
 
-    def get_col_xml_string(self, col):
+    def get_col_xml_string(self, col: int) -> str:
         if col not in self._col_styles or self._col_styles[col].is_default:
             return '<col min="%d" max="%d">' % (col, col)
         style = self._col_styles[col]
         if style.size == -1:
             size = 0
 
-            def get_size(v):
+            def get_size(v: Any) -> float:
                 if isinstance(v, six.string_types):
                     v = to_unicode(v)
                 else:
@@ -340,7 +383,7 @@ class Worksheet(object):
             )
         )
 
-    def get_row_xml_string(self, row):
+    def get_row_xml_string(self, row: int) -> str:
         if row in self._row_styles and not self._row_styles[row].is_default:
             style = self._row_styles[row]
             if style.size == -1:
@@ -381,7 +424,7 @@ class Worksheet(object):
         else:
             return '<row r="%d">' % row
 
-    def get_xml_data(self):
+    def get_xml_data(self) -> Iterator[Tuple[int, List[str]]]:
         # Precondition: styles are aligned. if not, then :v
         # check if we have any row styles that don't have data
         sparse_rows = sorted(
@@ -408,14 +451,14 @@ class Worksheet(object):
                 row_data.append(self.__get_cell_data(cell, x, y, style))
             yield x, row_data
 
-    def get_dimension_xml_string(self):
+    def get_dimension_xml_string(self) -> str:
         if self.num_rows == 0 or self.num_columns == 0:
             ref = "A1"
         else:
             ref = Range.Range((1, 1), (self.num_rows, self.num_columns), self)
         return '<dimension ref="{}"/>'.format(ref)
 
-    def get_auto_filter_xml_string(self):
+    def get_auto_filter_xml_string(self) -> Optional[str]:
         if self.auto_filter:
             return '<autoFilter ref="{}"/>'.format(
                 Range.Range((1, 1), (self.num_rows, self.num_columns), self)

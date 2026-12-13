@@ -1,7 +1,12 @@
 Unreleased
+* Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
 * Write fractional font sizes such as 10.5pt instead of truncating them to whole points.
+* Write a time on 1900-02-28 on that day instead of on Excel's nonexistent 1900-02-29.
+* Keep border styles that differ only in line style, such as a thick and a dashed top border, instead of writing every such cell with the first one's border.
+* Write `numpy.bool_` values, such as those from a boolean DataFrame, as boolean cells instead of the text "True" or "False".
+* Raise an error for worksheet names with the characters `\ / ? * : [ ]`, which Excel does not allow, instead of saving a workbook that Excel and openpyxl cannot open. Set `force_name=True` to skip the check.
 * Replace characters that are illegal in XML in formulas as is done for text cells, so such a formula no longer produces an unreadable XLSX file.
 
 0.10.0

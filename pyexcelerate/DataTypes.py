@@ -3,6 +3,7 @@ import warnings
 from datetime import date, datetime, time
 
 import six
+from typing import Any, Union
 
 try:
     import numpy as np
@@ -26,7 +27,7 @@ class DataTypes(object):
     _numberTypes = six.integer_types + (float, complex, decimal.Decimal)
 
     @staticmethod
-    def get_type(value):
+    def get_type(value: Any) -> int:
         # Using value.__class__ over isinstance for speed
         if value.__class__ in six.string_types:
             if len(value) > 0 and value[0] == "=":
@@ -52,13 +53,15 @@ class DataTypes(object):
             value, (np.floating, np.integer, np.complexfloating, np.unsignedinteger)
         ):
             return DataTypes.NUMBER
+        elif HAS_NUMPY and isinstance(value, np.bool_):
+            return DataTypes.BOOLEAN
         elif isinstance(value, (datetime, date, time)):
             return DataTypes.DATE
         else:
             return DataTypes.ERROR
 
     @staticmethod
-    def to_excel_date(d):
+    def to_excel_date(d: Union[datetime, date, time]) -> float:
         if isinstance(d, datetime):
             if d.tzinfo is not None:
                 warnings.warn(
@@ -71,7 +74,9 @@ class DataTypes(object):
                 / (60 * 60 * 24)
                 + 1
             )
-            return excel_date + (excel_date > 59)
+            # Excel counts a nonexistent 1900-02-29 as serial 60, so shift
+            # 1900-03-01 and later, but not a time later on 1900-02-28
+            return excel_date + (excel_date >= 60)
         elif isinstance(d, date):
             # this is why python sucks >.<
             return DataTypes.to_excel_date(datetime(*(d.timetuple()[:6])))
