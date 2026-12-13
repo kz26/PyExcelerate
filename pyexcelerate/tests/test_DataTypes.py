@@ -3,8 +3,10 @@
 import warnings
 from datetime import date, datetime, time
 from decimal import Decimal
+from io import BytesIO
 
 import numpy
+import openpyxl
 import pytz
 
 from ..DataTypes import DataTypes
@@ -37,6 +39,26 @@ def test_numpy():
     assert ws[1][1].value == 1
     assert DataTypes.get_type(ws[1][1].value) == DataTypes.NUMBER
     wb.save(get_output_path("numpy-test.xlsx"))
+
+
+def test_numpy_bool():
+    # numpy.bool_ is not a bool subclass, so it used to be written as the
+    # string "True"/"False" instead of a boolean cell
+    assert DataTypes.get_type(numpy.bool_(True)) == DataTypes.BOOLEAN
+    wb = Workbook()
+    ws = wb.new_sheet("Test 1", data=numpy.array([[True, False]]))
+    assert ws[1][1].value.__class__ is numpy.bool_
+    data = list(ws.get_xml_data())
+    assert data[0][1] == [
+        '<c r="A1" t="b"><v>1</v></c>',
+        '<c r="B1" t="b"><v>0</v></c>',
+    ]
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    cells = openpyxl.load_workbook(output)["Test 1"]
+    assert cells["A1"].value is True
+    assert cells["B1"].value is False
 
 
 def test_ampersand_escaping():
