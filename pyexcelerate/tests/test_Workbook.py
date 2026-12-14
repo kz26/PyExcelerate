@@ -153,6 +153,19 @@ def test_name_length_force():
     ws = wb.new_sheet("12345678901234567890123456789012", force_name=True)
 
 
+@pytest.mark.parametrize("name", ["a:b", "a/b", "a\\b", "a?b", "a*b", "[1]"])
+def test_name_invalid_characters(name):
+    wb = Workbook()
+    with pytest.raises(Exception, match="does not permit the characters"):
+        wb.new_sheet(name)
+
+
+def test_name_invalid_characters_force():
+    wb = Workbook()
+    ws = wb.new_sheet("a:b", force_name=True)
+    assert ws.name == "a:b"
+
+
 def test_name_duplicate():
     with pytest.raises(Exception):
         wb = Workbook()
