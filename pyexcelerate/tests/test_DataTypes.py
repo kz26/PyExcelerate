@@ -14,6 +14,17 @@ from ..Workbook import Workbook
 from .utils import get_output_path
 
 
+def test_line_break_roundtrip():
+    values = ["a\rb", "a\r\nb", "a\nb", "a&#13;b", '="a\r\nb"']
+    workbook = Workbook()
+    workbook.new_sheet("Text", data=[values])
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    loaded = openpyxl.load_workbook(output)
+    assert list(loaded["Text"].values) == [tuple(values)]
+
+
 def test__get_type():
     assert DataTypes.get_type(15) == DataTypes.NUMBER
     assert DataTypes.get_type(15.0) == DataTypes.NUMBER

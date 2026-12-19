@@ -1,4 +1,5 @@
 Unreleased
+* Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
