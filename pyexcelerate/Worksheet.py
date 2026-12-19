@@ -315,10 +315,12 @@ class Worksheet(object):
             else:
                 z = '"><v>%.15g</v></c>' % (cell)
         elif type == DataTypes.INLINE_STRING or type == DataTypes.ERROR:
+            # XML readers normalize literal CR and CRLF to LF. Encode CR
+            # after escaping so user text such as "&#13;" stays literal.
             # Also serialize errors to string, we'll try our best...
             z = '" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % escape(
                 _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
-            )
+            ).replace("\r", "&#13;")
         elif type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
             if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
@@ -329,7 +331,7 @@ class Worksheet(object):
             z = '"><f>%s</f></c>' % escape(
                 # Remove equals sign.
                 _illegal_xml_chars_RE.sub(u"\uFFFD", cell[1:])
-            )
+            ).replace("\r", "&#13;")
         elif type == DataTypes.BOOLEAN:
             z = '" t="b"><v>%d</v></c>' % (cell)
 
