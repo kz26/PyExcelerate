@@ -350,6 +350,14 @@ ws = wb.new_sheet("sheet name", data=df.values.tolist())
 
 Note that the conversion `.tolist()` is faster as PyExcelerate has some optimizations surrounding data that's provided in lists. If the sheet needs to have headers rendered, consider [asking the Pandas maintainers](https://github.com/pandas-dev/pandas/issues/4517) to integrate PyExcelerate, [use a transformation function](https://gist.github.com/mapa17/bc04be36e447cab0746a0ec8903cc49f), or convert your DataFrame to a list with the headers included.
 
+By default, numeric NaN values and missing pandas dates (`NaT`) become Excel `#NUM!` errors. To write blank cells instead while keeping the column numeric, pass `nan_as_blank=True` when saving:
+
+```python
+wb.save("output.xlsx", nan_as_blank=True)
+```
+
+This option applies only to that save. It keeps cell formatting and leaves infinities, formulas and text such as `"#NUM!"` unchanged.
+
 ## Packaging with PyInstaller
 
 PyInstaller is the only packager officially supported by PyExcelerate. Copy hook-pyexcelerate.Writer.py to your PyInstaller hooks directory.

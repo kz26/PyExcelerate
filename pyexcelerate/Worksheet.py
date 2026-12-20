@@ -309,7 +309,7 @@ class Worksheet(object):
             
         if type == DataTypes.NUMBER:
             if math.isnan(cell):
-                z = '" t="e"><v>#NUM!</v></c>'
+                z = '"/>' if self.workbook._nan_as_blank else '" t="e"><v>#NUM!</v></c>'
             elif math.isinf(cell):
                 z = '" t="e"><v>#DIV/0!</v></c>'
             else:
@@ -324,7 +324,7 @@ class Worksheet(object):
         elif type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
             if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
-                z = '" t="e"><v>#NUM!</v></c>'
+                z = '"/>' if self.workbook._nan_as_blank else '" t="e"><v>#NUM!</v></c>'
             else:
                 z = '"><v>%s</v></c>' % (serial)
         elif type == DataTypes.FORMULA:
