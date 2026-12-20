@@ -30,13 +30,22 @@ class Workbook(object):
         "borders": "_borders",
     }
     STYLE_ID_ATTRIBUTE = "id"
-    __slots__ = ("_worksheets", "_styles", "_items", "_has_macros", "_encoding", "_writer")
+    __slots__ = (
+        "_worksheets",
+        "_styles",
+        "_items",
+        "_has_macros",
+        "_nan_as_blank",
+        "_encoding",
+        "_writer",
+    )
 
     def __init__(self, encoding: str = "utf-8") -> None:
         self._worksheets = []  # type: List[Worksheet.Worksheet]
         self._styles = []  # type: List[Style]
         self._items = {}  # type: Dict[str, List[Any]]  # lists of fonts, fills, etc.
         self._has_macros = False
+        self._nan_as_blank = False
         self._encoding = encoding
         self._writer = Writer(self)
 
@@ -121,11 +130,18 @@ class Workbook(object):
         self._writer.save(file_handle)
 
     def save(
-        self, filename_or_filehandle: Union[str, IO[bytes]], has_macros: bool = False
+        self,
+        filename_or_filehandle: Union[str, IO[bytes]],
+        has_macros: bool = False,
+        nan_as_blank: bool = False,
     ) -> None:
         self._has_macros = has_macros
-        if isinstance(filename_or_filehandle, six.string_types):
-            with open(filename_or_filehandle, "wb") as fp:
-                self._save(fp)
-        else:
-            self._save(cast(IO[bytes], filename_or_filehandle))
+        self._nan_as_blank = nan_as_blank
+        try:
+            if isinstance(filename_or_filehandle, six.string_types):
+                with open(filename_or_filehandle, "wb") as fp:
+                    self._save(fp)
+            else:
+                self._save(cast(IO[bytes], filename_or_filehandle))
+        finally:
+            self._nan_as_blank = False
