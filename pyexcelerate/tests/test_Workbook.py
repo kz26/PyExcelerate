@@ -166,17 +166,20 @@ def test_name_invalid_characters_force():
     assert ws.name == "a:b"
 
 
-def test_name_duplicate():
-    with pytest.raises(Exception):
-        wb = Workbook()
-        ws = wb.new_sheet("1234")
-        ws = wb.new_sheet("1234")
+@pytest.mark.parametrize("name", ["Sales", "sales"])
+def test_name_duplicate(name):
+    wb = Workbook()
+    wb.new_sheet("Sales")
+    with pytest.raises(Exception, match="Duplicate worksheet names"):
+        wb.new_sheet(name)
 
 
 def test_name_no_duplicate():
     wb = Workbook()
-    ws = wb.new_sheet("1234")
-    ws = wb.new_sheet("12356")
+    first = wb.new_sheet("Sales")
+    second = wb.new_sheet("Sales Q2")
+    assert first.name == "Sales"
+    assert second.name == "Sales Q2"
 
 
 def test_multi_save():
