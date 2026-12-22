@@ -49,6 +49,11 @@ class DataTypes(object):
             return DataTypes.BOOLEAN
         elif isinstance(value, DataTypes._numberTypes):
             return DataTypes.NUMBER
+        elif HAS_NUMPY and isinstance(value, np.datetime64):
+            return DataTypes.DATE
+        elif HAS_NUMPY and isinstance(value, np.timedelta64):
+            # A subclass of np.integer, but text like datetime.timedelta
+            return DataTypes.ERROR
         elif HAS_NUMPY and isinstance(
             value, (np.floating, np.integer, np.complexfloating, np.unsignedinteger)
         ):
@@ -61,8 +66,24 @@ class DataTypes(object):
             return DataTypes.ERROR
 
     @staticmethod
+    def to_string(value: Any) -> str:
+        if (
+            HAS_NUMPY
+            and isinstance(value, np.timedelta64)
+            and not np.isnat(value)
+        ):
+            # "2:00:00" instead of "7200000000 microseconds"
+            value = value.astype("timedelta64[us]").item()
+        return str(value)
+
+    @staticmethod
     def to_excel_date(d: Union[datetime, date, time]) -> float:
-        if isinstance(d, datetime):
+        if HAS_NUMPY and isinstance(d, np.datetime64):
+            # nan for numpy.datetime64("NaT")
+            days = (d - np.datetime64("1900-01-01")) / np.timedelta64(1, "D")
+            excel_date = float(days) + 1
+            return excel_date + (excel_date >= 60)
+        elif isinstance(d, datetime):
             if d.tzinfo is not None:
                 warnings.warn(
                     "Excel does not support timestamps with time zone information. Time zones will be ignored."

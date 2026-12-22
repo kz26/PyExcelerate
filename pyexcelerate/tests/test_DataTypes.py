@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import warnings
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from io import BytesIO
 
@@ -70,6 +70,44 @@ def test_numpy_bool():
     cells = openpyxl.load_workbook(output)["Test 1"]
     assert cells["A1"].value is True
     assert cells["B1"].value is False
+
+
+def test_numpy_datetime64():
+    for value, expected in [
+        ("2024-01-01T08:30", datetime(2024, 1, 1, 8, 30)),
+        ("2024-01-01", date(2024, 1, 1)),
+        ("2024-01", date(2024, 1, 1)),
+        ("1900-02-28T12:00", datetime(1900, 2, 28, 12)),
+        ("1900-03-01", date(1900, 3, 1)),
+    ]:
+        for unit in ("", "[s]", "[us]", "[ns]"):
+            value = numpy.datetime64(value).astype("datetime64" + unit)
+            assert DataTypes.get_type(value) == DataTypes.DATE
+            assert DataTypes.to_excel_date(value) == DataTypes.to_excel_date(expected)
+    wb = Workbook()
+    ws = wb.new_sheet("Test 1")
+    ws.set_cell_value(1, 1, numpy.datetime64("2024-01-01T08:30"))
+    ws.set_cell_value(1, 2, numpy.datetime64("NaT", "s"))
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    cells = openpyxl.load_workbook(output)["Test 1"]
+    assert cells["A1"].value == datetime(2024, 1, 1, 8, 30)
+    assert cells["B1"].value == "#NUM!"
+
+
+def test_numpy_timedelta64():
+    # numpy.timedelta64 is a subclass of numpy.integer, so it used to be
+    # formatted as a number, which failed
+    hours = numpy.timedelta64(26, "h")
+    values = [timedelta(hours=26), hours, hours.astype("timedelta64[ns]")]
+    wb = Workbook()
+    wb.new_sheet("Test 1", data=[values + [numpy.timedelta64("NaT", "s")]])
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    loaded = openpyxl.load_workbook(output)["Test 1"]
+    assert list(loaded.values) == [("1 day, 2:00:00",) * 3 + ("NaT",)]
 
 
 def test_ampersand_escaping():
