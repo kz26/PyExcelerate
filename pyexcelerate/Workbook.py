@@ -41,8 +41,9 @@ class Workbook(object):
         self._writer = Writer(self)
 
     def add_sheet(self, worksheet: Worksheet.Worksheet) -> None:
+        name_lower = worksheet.name.lower()
         for sheet in self._worksheets:
-            if sheet.name == worksheet.name:
+            if sheet.name.lower() == name_lower:
                 raise Exception(
                     "There is already a worksheet with the name '%s'. Duplicate worksheet names are not permitted."
                     % worksheet.name
