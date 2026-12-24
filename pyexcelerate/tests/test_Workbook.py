@@ -166,6 +166,28 @@ def test_name_invalid_characters_force():
     assert ws.name == "a:b"
 
 
+# a workbook with one of these in a name is not well-formed XML, forced or not
+@pytest.mark.parametrize("force_name", [False, True])
+@pytest.mark.parametrize(
+    "char", ["\x00", "\x01", "\x0b", "\x1a", "\x1f", "\ud800", "\ufffe", "\uffff"]
+)
+def test_name_characters_not_allowed_in_xml(char, force_name):
+    wb = Workbook()
+    message = r"U\+%04X, which is not allowed in XML" % ord(char)
+    with pytest.raises(Exception, match=message):
+        wb.new_sheet("a%sb" % char, force_name=force_name)
+
+
+# replaced in cell text, but allowed in XML: such names are saved as they are
+@pytest.mark.parametrize("char", ["\x7f", "\x9f", "\ufdd0", "\U0001fffe"])
+def test_name_characters_allowed_in_xml(char):
+    wb = Workbook()
+    wb.new_sheet("a%sb" % char, data=[[1]])
+    wb.save(get_output_path("name-characters.xlsx"))
+    loaded = openpyxl.load_workbook(get_output_path("name-characters.xlsx"))
+    assert loaded.sheetnames == ["a%sb" % char]
+
+
 @pytest.mark.parametrize("name", ["Sales", "sales"])
 def test_name_duplicate(name):
     wb = Workbook()

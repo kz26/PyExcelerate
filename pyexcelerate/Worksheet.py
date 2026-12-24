@@ -76,6 +76,11 @@ _illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
 
 
 INVALID_NAME_CHARACTERS = frozenset("\\/?*:[]")
+# Characters that XML cannot hold. Not _illegal_xml_chars_RE: that one also
+# has characters that XML allows, and names with those are saved as they are.
+_name_illegal_xml_chars_RE = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]"
+)
 
 
 class Worksheet(object):
@@ -116,6 +121,14 @@ class Worksheet(object):
             # Excel cannot open a workbook with these characters in a sheet name
             raise Exception(
                 "Excel does not permit the characters \\ / ? * : [ ] in worksheet names. Set force_name=True to disable this restriction."
+            )
+        illegal = _name_illegal_xml_chars_RE.search(name)
+        if illegal:
+            # The workbook would not be well-formed XML and no reader could
+            # open it, so force_name does not skip this check
+            raise Exception(
+                "Worksheet names cannot contain the character U+%04X, which is not allowed in XML. force_name=True does not disable this restriction."
+                % ord(illegal.group())
             )
         self._name = name
         self._dense_cells: List[List[Any]] = [[]]
