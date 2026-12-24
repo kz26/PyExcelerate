@@ -30,7 +30,7 @@ from .DataTypes import DataTypes
 from .Format import Format
 from .Panes import Panes
 from .Style import Style
-from .Utility import to_unicode
+from .Utility import escape_character_codes, to_unicode
 
 if TYPE_CHECKING:
     from .Panes import Panes as PanesType
@@ -177,6 +177,10 @@ class Worksheet(object):
         return self._name
 
     @property
+    def escaped_name(self) -> str:  # for the templates
+        return escape_character_codes(self._name)
+
+    @property
     def merges(self) -> List["RangeType"]:
         return self._merges
 
@@ -319,7 +323,9 @@ class Worksheet(object):
             # after escaping so user text such as "&#13;" stays literal.
             # Also serialize errors to string, we'll try our best...
             z = '" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % escape(
-                _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
+                escape_character_codes(
+                    _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
+                )
             ).replace("\r", "&#13;")
         elif type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
@@ -330,7 +336,7 @@ class Worksheet(object):
         elif type == DataTypes.FORMULA:
             z = '"><f>%s</f></c>' % escape(
                 # Remove equals sign.
-                _illegal_xml_chars_RE.sub(u"\uFFFD", cell[1:])
+                escape_character_codes(_illegal_xml_chars_RE.sub(u"\uFFFD", cell[1:]))
             ).replace("\r", "&#13;")
         elif type == DataTypes.BOOLEAN:
             z = '" t="b"><v>%d</v></c>' % (cell)

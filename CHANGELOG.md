@@ -3,6 +3,7 @@ Unreleased
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
+* Keep text such as `_x0041_` in cells, formulas and worksheet names, which Excel read as a character code and showed as "A".
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.
 * Write fractional font sizes such as 10.5pt instead of truncating them to whole points.
 * Write a time on 1900-02-28 on that day instead of on Excel's nonexistent 1900-02-29.
