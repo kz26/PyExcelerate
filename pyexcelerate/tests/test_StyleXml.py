@@ -65,3 +65,18 @@ def test_border_styles_that_differ_only_in_style():
     assert sheet["B1"].border.top.style == "dashed"
     assert sheet["C1"].border.bottom.style == "thick"
     assert sheet["D1"].border.bottom.style == "double"
+
+
+def test_border_without_a_color_does_not_change_other_borders():
+    black = Color(0, 0, 0)
+    red = Color(255, 0, 0)
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[["text"] * 3])
+    ws.set_cell_style(1, 1, Style(borders=Borders(top=Border(style="thick"))))
+    ws.set_cell_style(1, 2, Style(borders=Borders(top=Border(black, "thick"))))
+    ws.set_cell_style(1, 3, Style(borders=Borders(top=Border(red, "thick"))))
+
+    sheet = _save_and_load(workbook)["Sheet1"]
+    assert sheet["A1"].border.top.color.rgb == "FF000000"
+    assert sheet["B1"].border.top.color.rgb == "FF000000"
+    assert sheet["C1"].border.top.color.rgb == "FFFF0000"
