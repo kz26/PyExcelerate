@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
-import time
-from datetime import datetime
+from datetime import datetime, time
 from io import BytesIO
 from typing import Any, cast
 
@@ -138,6 +137,29 @@ def test_date_value_with_shared_style():
     assert sheet["B1"].number_format == "yyyy-mm-dd"
     assert sheet["B1"].font.b is True
     assert sheet["A2"].number_format == "dd/mm/yyyy"
+
+
+def test_time_value_format():
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    body = Style(font=Font(bold=True))
+    ws.set_cell_value(1, 1, time(8, 30))
+    ws.set_cell_value(1, 2, datetime(2026, 11, 1, 8, 30))
+    ws.set_cell_style(2, 1, body)
+    ws.set_cell_style(2, 2, body)
+    ws.set_cell_value(2, 1, time(8, 30))
+    ws.set_cell_value(2, 2, datetime(2026, 11, 1, 8, 30))
+    ws.set_cell_style(3, 1, Style(format=Format("hh:mm")))
+    ws.set_cell_value(3, 1, time(8, 30))
+    filename = get_output_path("time-format-test.xlsx")
+    wb.save(filename)
+    sheet = openpyxl.load_workbook(filename)["test"]
+    for row in (1, 2):
+        assert sheet.cell(row, 1).number_format == "hh:mm:ss"
+        assert sheet.cell(row, 1).value == time(8, 30)
+        assert sheet.cell(row, 2).number_format == "yyyy-mm-dd"
+    assert sheet["A2"].font.b is True
+    assert sheet["A3"].number_format == "hh:mm"
 
 
 def test_style_row():
