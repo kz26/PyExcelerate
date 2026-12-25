@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from io import BytesIO
+from zipfile import ZipFile
 
 import openpyxl
 
@@ -65,3 +66,15 @@ def test_border_styles_that_differ_only_in_style():
     assert sheet["B1"].border.top.style == "dashed"
     assert sheet["C1"].border.bottom.style == "thick"
     assert sheet["D1"].border.bottom.style == "double"
+
+
+def test_column_with_a_default_style_has_a_width():
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[["a", "b"]])
+    ws.set_col_style(1, Style())
+    ws.set_col_style(2, Style(size=30))
+
+    output = BytesIO()
+    workbook.save(output)
+    xml = ZipFile(output).read("xl/worksheets/sheet1.xml").decode("utf-8")
+    assert '<col min="1" max="1" width="9.2">' in xml
