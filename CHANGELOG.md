@@ -1,4 +1,5 @@
 Unreleased
+* Use the style of the row or column for date cells without a style of their own, instead of always writing them as plain `yyyy-mm-dd` (#94).
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).

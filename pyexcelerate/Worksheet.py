@@ -76,6 +76,7 @@ _illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
 
 
 INVALID_NAME_CHARACTERS = frozenset("\\/?*:[]")
+DEFAULT_DATE_FORMAT = "yyyy-mm-dd"
 
 
 class Worksheet(object):
@@ -86,6 +87,7 @@ class Worksheet(object):
         "_sparse_cells",
         "_styles",
         "_date_styles",
+        "_inherited_date_styles",
         "_row_styles",
         "_col_styles",
         "_parent",
@@ -120,8 +122,12 @@ class Worksheet(object):
         self._name = name
         self._dense_cells: List[List[Any]] = [[]]
         self._sparse_cells: Dict[int, Dict[int, Any]] = collections.defaultdict(dict)
-        self._styles: Dict[int, Dict[int, "StyleType"]] = collections.defaultdict(dict)
+        # None marks a date cell that has no style of its own
+        self._styles: Dict[
+            int, Dict[int, Optional["StyleType"]]
+        ] = collections.defaultdict(dict)
         self._date_styles: Dict[int, Tuple["StyleType", "StyleType"]] = {}
+        self._inherited_date_styles: Dict[int, "StyleType"] = {}
         self._row_styles: Dict[int, "StyleType"] = {}
         self._col_styles: Dict[int, "StyleType"] = {}
         self._parent = workbook
@@ -233,14 +239,16 @@ class Worksheet(object):
         if DataTypes.get_type(value) == DataTypes.DATE:
             style = self._styles[x].get(y)
             if style is None:
-                self.set_cell_style(x, y, Style(format=Format("yyyy-mm-dd")))
+                # the row or column may have a style, now or later, so the
+                # style is only decided in add_date_styles
+                self._styles[x][y] = None
             elif style._format is None:
                 # the style may be shared with other cells, so use a copy
                 # with the date format, one per style to keep dedup fast
                 cached = self._date_styles.get(id(style))
                 if cached is None:
                     date_style = copy.copy(style)
-                    date_style.format = Format("yyyy-mm-dd")
+                    date_style.format = Format(DEFAULT_DATE_FORMAT)
                     # keep style alive so its id is not reused
                     cached = self._date_styles[id(style)] = (style, date_style)
                 self.set_cell_style(x, y, cached[1])
@@ -251,9 +259,13 @@ class Worksheet(object):
         self._columns = max(self._columns, y)
 
     def get_cell_style(self, x: int, y: int) -> "StyleType":
-        if y not in self._styles[x]:
-            self.set_cell_style(x, y, Style())
-        return self._styles[x][y]
+        style = self._styles[x].get(y)
+        if style is None:
+            style = Style()
+            if y in self._styles[x]:
+                style.format = Format(DEFAULT_DATE_FORMAT)
+            self.set_cell_style(x, y, style)
+        return style
 
     def set_cell_style(self, x: int, y: int, value: "StyleType") -> None:
         self._styles[x][y] = value
@@ -290,6 +302,30 @@ class Worksheet(object):
         else:
             self._col_styles[col] = value
             self.workbook.add_style(value)
+
+    def _get_inherited_style(self, x: int, y: int) -> Optional["StyleType"]:
+        if x in self._row_styles:
+            return self._row_styles[x]
+        return self._col_styles.get(y)
+
+    def add_date_styles(self) -> None:
+        # Date cells without a style of their own use the style of their row
+        # or column, with the default date format if that style has no format.
+        self._inherited_date_styles = {}
+        for x, row in six.iteritems(self._styles):
+            for y, style in six.iteritems(row):
+                if style is not None:
+                    continue
+                inherited = self._get_inherited_style(x, y)
+                if id(inherited) in self._inherited_date_styles:
+                    continue
+                date_style = Style() if inherited is None else copy.copy(inherited)
+                # the value stays a date in a row or column of numbers or text
+                date_style.data_type = None
+                if date_style._format is None or date_style._format.is_default:
+                    date_style.format = Format(DEFAULT_DATE_FORMAT)
+                self._inherited_date_styles[id(inherited)] = date_style
+                self.workbook.add_style(date_style)
 
     @property
     def workbook(self) -> "Workbook":
@@ -402,7 +438,8 @@ class Worksheet(object):
                     else [],
                 ):
                     try:
-                        font_size = self._styles[row][y].font.size
+                        cell_style = self._styles[row][y]
+                        font_size = cell_style.font.size if cell_style else 11
                     except:
                         font_size = 11
                     lines = (
@@ -444,6 +481,9 @@ class Worksheet(object):
             for y, cell in itertools.chain(dense_columns, sparse_columns):
                 if x in self._styles and y in self._styles[x]:
                     style = self._styles[x][y]
+                    if style is None:
+                        inherited = self._get_inherited_style(x, y)
+                        style = self._inherited_date_styles[id(inherited)]
                 elif x in self._row_styles:
                     style = self._row_styles[x]
                 elif y in self._col_styles:
