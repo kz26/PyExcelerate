@@ -1,12 +1,17 @@
 import os
+import re
 import time
 from datetime import datetime
+from io import BytesIO
 
 import openpyxl
 import numpy
 import pytest
 
 from ..Color import Color
+from ..Font import Font
+from ..Format import Format
+from ..Style import Style
 from ..Workbook import Workbook
 from .utils import get_output_path
 
@@ -164,6 +169,34 @@ def test_name_invalid_characters_force():
     wb = Workbook()
     ws = wb.new_sheet("a:b", force_name=True)
     assert ws.name == "a:b"
+
+
+# no reader can open a workbook that has one of these in its XML
+@pytest.mark.parametrize("field", ["name", "format", "font"])
+@pytest.mark.parametrize(
+    "char", ["\x00", "\x01", "\x0b", "\x1a", "\x1f", "\ud800", "\ufffe", "\uffff"]
+)
+def test_characters_not_allowed_in_xml(char, field):
+    text = '0%s" kg" & <' % char
+    wb = Workbook()
+    ws = wb.new_sheet(text if field == "name" else "Sheet1", data=[[1]])
+    if field == "format":
+        ws.set_cell_style(1, 1, Style(format=Format(text)))
+    elif field == "font":
+        ws.set_cell_style(1, 1, Style(font=Font(family=text)))
+    message = "U+%04X. It is in the text %r in " % (ord(char), text)
+    with pytest.raises(Exception, match=re.escape(message)):
+        wb.save(BytesIO())
+
+
+# replaced in cell text, but allowed in XML: such names are saved as they are
+@pytest.mark.parametrize("char", ["\x7f", "\x9f", "\ufdd0", "\U0001fffe"])
+def test_name_characters_allowed_in_xml(char):
+    wb = Workbook()
+    wb.new_sheet("a%sb" % char, data=[[1]])
+    wb.save(get_output_path("name-characters.xlsx"))
+    loaded = openpyxl.load_workbook(get_output_path("name-characters.xlsx"))
+    assert loaded.sheetnames == ["a%sb" % char]
 
 
 @pytest.mark.parametrize("name", ["Sales", "sales"])
