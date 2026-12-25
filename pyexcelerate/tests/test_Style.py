@@ -140,6 +140,69 @@ def test_date_value_with_shared_style():
     assert sheet["A2"].number_format == "dd/mm/yyyy"
 
 
+@pytest.mark.parametrize("style_first", [True, False])
+@pytest.mark.parametrize("method", ["set_row_style", "set_col_style"])
+def test_date_value_in_styled_row_or_column(method, style_first):
+    wb = Workbook()
+    with_format = wb.new_sheet("format")
+    without_format = wb.new_sheet("no format")
+    alignment = Alignment(wrap_text=True)
+
+    def set_styles():
+        style = Style(size=20, alignment=alignment, format=Format("mm/dd/yy"))
+        getattr(with_format, method)(1, style)
+        getattr(without_format, method)(1, Style(alignment=alignment))
+
+    if style_first:
+        set_styles()
+    for ws in (with_format, without_format):
+        ws.set_cell_value(1, 1, datetime(2020, 7, 29))
+        ws.set_cell_value(2, 2, datetime(2020, 7, 29))
+    if not style_first:
+        set_styles()
+
+    output = BytesIO()
+    wb.save(output)
+    book = openpyxl.load_workbook(output)
+    assert book["format"]["A1"].number_format == "mm/dd/yy"
+    assert book["format"]["A1"].alignment.wrap_text
+    assert book["no format"]["A1"].number_format == "yyyy-mm-dd"
+    assert book["no format"]["A1"].alignment.wrap_text
+    for sheet in book:
+        assert sheet["B2"].number_format == "yyyy-mm-dd"
+        assert not sheet["B2"].alignment.wrap_text
+
+
+@pytest.mark.parametrize("data_type", [DataTypes.NUMBER, DataTypes.INLINE_STRING])
+def test_date_value_in_column_with_data_type(data_type):
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws.set_col_style(1, Style(data_type=data_type))
+    ws.set_cell_value(1, 1, datetime(2020, 7, 29))
+
+    output = BytesIO()
+    wb.save(output)
+    cell = openpyxl.load_workbook(output)["test"]["A1"]
+    assert cell.value == datetime(2020, 7, 29)
+    assert cell.number_format == "yyyy-mm-dd"
+
+
+def test_change_style_of_date_value_in_styled_column():
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws.set_col_style(1, Style(fill=Fill(background=Color(255, 0, 0))))
+    ws.set_cell_value(1, 1, datetime(2020, 7, 29))
+    ws.set_cell_value(2, 1, datetime(2020, 7, 29))
+    ws[1][1].style.font.bold = True
+
+    output = BytesIO()
+    wb.save(output)
+    sheet = openpyxl.load_workbook(output)["test"]
+    assert sheet["A1"].number_format == sheet["A2"].number_format == "yyyy-mm-dd"
+    assert [sheet["A1"].font.b, sheet["A2"].font.b] == [True, False]
+    assert sheet["A2"].fill.fgColor.rgb == "FFFF0000"
+
+
 def test_style_row():
     wb = Workbook()
     ws = wb.new_sheet("test")

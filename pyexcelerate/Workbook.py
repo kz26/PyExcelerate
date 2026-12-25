@@ -118,6 +118,8 @@ class Workbook(object):
         return len(self._worksheets)
 
     def _save(self, file_handle: IO[bytes]) -> None:
+        for worksheet in self._worksheets:
+            worksheet.add_date_styles()
         self._align_styles()
         self._writer.save(file_handle)
 
