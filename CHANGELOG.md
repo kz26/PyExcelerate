@@ -10,6 +10,7 @@ Unreleased
 * Write `numpy.bool_` values, such as those from a boolean DataFrame, as boolean cells instead of the text "True" or "False".
 * Raise an error for worksheet names with the characters `\ / ? * : [ ]`, which Excel does not allow, instead of saving a workbook that Excel and openpyxl cannot open. Set `force_name=True` to skip the check.
 * Replace characters that are illegal in XML in formulas as is done for text cells, so such a formula no longer produces an unreadable XLSX file.
+* Keep the borders of other cells when a border has no color, instead of writing some cells with another cell's border.
 
 0.10.0
 * Add support for XLSM files from PR #101 (thanks @caffeinatedMike)
