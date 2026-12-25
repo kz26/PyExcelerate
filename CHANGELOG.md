@@ -1,4 +1,5 @@
 Unreleased
+* Keep a row's style on a row that has no cells, such as `set_row_style` on a row after the last cell or between two distant cells, instead of dropping the row from the file (#92).
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
