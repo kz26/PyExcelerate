@@ -1,12 +1,17 @@
 import os
+import re
 import time
 from datetime import datetime
+from io import BytesIO
 
 import openpyxl
 import numpy
 import pytest
 
 from ..Color import Color
+from ..Font import Font
+from ..Format import Format
+from ..Style import Style
 from ..Workbook import Workbook
 from .utils import get_output_path
 
@@ -166,16 +171,22 @@ def test_name_invalid_characters_force():
     assert ws.name == "a:b"
 
 
-# a workbook with one of these in a name is not well-formed XML, forced or not
-@pytest.mark.parametrize("force_name", [False, True])
+# no reader can open a workbook that has one of these in its XML
+@pytest.mark.parametrize("field", ["name", "format", "font"])
 @pytest.mark.parametrize(
     "char", ["\x00", "\x01", "\x0b", "\x1a", "\x1f", "\ud800", "\ufffe", "\uffff"]
 )
-def test_name_characters_not_allowed_in_xml(char, force_name):
+def test_characters_not_allowed_in_xml(char, field):
+    text = '0%s" kg" & <' % char
     wb = Workbook()
-    message = r"U\+%04X, which is not allowed in XML" % ord(char)
-    with pytest.raises(Exception, match=message):
-        wb.new_sheet("a%sb" % char, force_name=force_name)
+    ws = wb.new_sheet(text if field == "name" else "Sheet1", data=[[1]])
+    if field == "format":
+        ws.set_cell_style(1, 1, Style(format=Format(text)))
+    elif field == "font":
+        ws.set_cell_style(1, 1, Style(font=Font(family=text)))
+    message = "U+%04X. It is in the text %r in " % (ord(char), text)
+    with pytest.raises(Exception, match=re.escape(message)):
+        wb.save(BytesIO())
 
 
 # replaced in cell text, but allowed in XML: such names are saved as they are
