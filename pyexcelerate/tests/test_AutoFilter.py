@@ -29,3 +29,14 @@ def test_auto_filter_comes_before_merge_cells():
     loaded = openpyxl.load_workbook(output)["test"]
     assert loaded.auto_filter.ref == "A1:B3"
     assert [str(r) for r in loaded.merged_cells.ranges] == ["A1:B1"]
+
+
+def test_worksheet_without_auto_filter_has_no_stray_text():
+    wb = Workbook()
+    wb.new_sheet("test", data=[["a"]])
+
+    xml = ZipFile(_save(wb)).read("xl/worksheets/sheet1.xml")
+    worksheet = ElementTree.fromstring(xml)
+    # CT_Worksheet only has child elements, no text between them
+    text = [worksheet.text] + [child.tail for child in worksheet]
+    assert [t for t in text if t and t.strip()] == []
