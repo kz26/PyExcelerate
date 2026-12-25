@@ -269,6 +269,21 @@ def test_hidden_sheet():
     wb.save(get_output_path("hidden_sheet.xlsx"))
 
 
+def test_creator():
+    for kwargs, expected in (
+        ({}, "PyExcelerate"),
+        ({"creator": 'R&D "Team"'}, 'R&D "Team"'),
+    ):
+        workbook = Workbook(**kwargs)
+        workbook.new_sheet("Sheet1", data=[["a"]])
+        output = BytesIO()
+        workbook.save(output)
+
+        properties = openpyxl.load_workbook(output).properties
+        assert properties.creator == expected
+        assert properties.lastModifiedBy == expected
+
+
 def _save_and_load(wb):
     output = BytesIO()
     wb.save(output)

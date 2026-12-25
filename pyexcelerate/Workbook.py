@@ -30,15 +30,16 @@ class Workbook(object):
         "borders": "_borders",
     }
     STYLE_ID_ATTRIBUTE = "id"
-    __slots__ = ("_worksheets", "_styles", "_items", "_has_macros", "_encoding", "_writer")
+    __slots__ = ("_worksheets", "_styles", "_items", "_has_macros", "_encoding", "_writer", "_creator")
 
-    def __init__(self, encoding: str = "utf-8") -> None:
+    def __init__(self, encoding: str = "utf-8", creator: str = "PyExcelerate") -> None:
         self._worksheets = []  # type: List[Worksheet.Worksheet]
         self._styles = []  # type: List[Style]
         self._items = {}  # type: Dict[str, List[Any]]  # lists of fonts, fills, etc.
         self._has_macros = False
         self._encoding = encoding
         self._writer = Writer(self)
+        self._creator = creator
 
     def add_sheet(self, worksheet: Worksheet.Worksheet) -> None:
         name_lower = worksheet.name.lower()

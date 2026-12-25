@@ -340,6 +340,18 @@ ws[1][1].style.font = font
 wb.save("output.xlsx")
 ```
 
+### Setting the creator
+
+By default, the file properties name PyExcelerate as the creator of the workbook. Pass `creator` to change it:
+
+```python
+from pyexcelerate import Workbook
+
+wb = Workbook(creator="My Company")
+wb.new_sheet("sheet name", data=[["a"]])
+wb.save("output.xlsx")
+```
+
 ## Pandas DataFrames
 
 PyExcelerate does not support directly passing a Pandas DataFrame as the data argument to a new worksheet. If the sheet does not require having the headers rendered, the most efficient solution is:
