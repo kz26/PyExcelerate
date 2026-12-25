@@ -286,3 +286,47 @@ def test_auto_row_height_uses_the_font_size_of_each_cell():
     ws[1][2].style.font.size = 30
     ws.set_row_style(1, Style(size=-1))
     assert round(_row_heights(wb)[1], 2) == 40
+
+
+@pytest.mark.parametrize("attribute", ["font", "fill", "format", "alignment", "borders"])
+@pytest.mark.parametrize("other_style", [False, True])
+def test_reading_a_style_does_not_change_the_file(attribute, other_style):
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a"]])
+    if other_style:
+        ws[1][1].style.size = 20
+    getattr(ws[1][1].style, attribute)  # creates a default attribute
+
+    output = BytesIO()
+    wb.save(output)
+    cell = openpyxl.load_workbook(output)["test"]["A1"]
+    assert cell.value == "a"
+    assert cell.font.name == "Calibri"
+    assert not cell.font.bold
+    assert cell.fill.fill_type is None
+    assert cell.number_format == "General"
+    assert cell.border.top.style is None
+
+
+def test_reading_font_bold_does_not_break_other_styles():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a", "b", "c"]])
+    ws[1][1].style.fill.background = Color(255, 0, 0)
+    ws[1][2].style.font.bold = True
+    for column in (1, 2, 3):
+        if ws[1][column].style.font.bold:
+            ws[1][column].style.font.italic = True
+
+    output = BytesIO()
+    wb.save(output)
+    a, b, c = openpyxl.load_workbook(output)["test"][1]
+    assert [cell.font.bold for cell in (a, b, c)] == [False, True, False]
+    assert [cell.font.italic for cell in (a, b, c)] == [False, True, False]
+    assert a.fill.fgColor.rgb == "FFFF0000"
+    assert b.fill.fill_type is None
+
+
+def test_hashing_a_fill_does_not_set_its_background():
+    fill = Fill()
+    hash(fill)
+    assert fill.is_default
