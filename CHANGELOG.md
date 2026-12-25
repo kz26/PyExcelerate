@@ -10,6 +10,7 @@ Unreleased
 * Write `numpy.bool_` values, such as those from a boolean DataFrame, as boolean cells instead of the text "True" or "False".
 * Raise an error for worksheet names with the characters `\ / ? * : [ ]`, which Excel does not allow, instead of saving a workbook that Excel and openpyxl cannot open. Set `force_name=True` to skip the check.
 * Replace characters that are illegal in XML in formulas as is done for text cells, so such a formula no longer produces an unreadable XLSX file.
+* Replace lone surrogates in text cells and formulas, such as those in undecodable file names, instead of raising a `UnicodeEncodeError`.
 * Add a `creator` argument to `Workbook` to set the creator in the file properties (#95).
 
 0.10.0

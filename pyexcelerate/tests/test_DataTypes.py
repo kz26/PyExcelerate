@@ -120,3 +120,15 @@ def test_invalid_chars():
         "Test1", data=[["String1", "String2", "String3", "Sample String5 \x1a Sample"]]
     )
     workbook.save(get_output_path("invalid-char-test.xlsx"))
+
+
+def test_lone_surrogates():
+    # os.listdir() returns these for bytes that it cannot decode
+    values = [u"caf\udce9.txt", u'="\ud800"', u"\U0001f600"]
+    workbook = Workbook()
+    workbook.new_sheet("Test1", data=[values])
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    loaded = openpyxl.load_workbook(output)["Test1"]
+    assert list(loaded.values) == [(u"caf\ufffd.txt", u'="\ufffd"', u"\U0001f600")]
