@@ -302,7 +302,7 @@ class Worksheet(object):
             return ""  # no cell data
         # boolean values are treated oddly in dictionaries, manually override
 
-        if style and style.data_type:
+        if style and style.data_type is not None:
             type = style.data_type
         else:
             type = DataTypes.get_type(cell)
