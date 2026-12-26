@@ -45,6 +45,17 @@ def test_dimension_includes_sparse_cells():
     assert _tags(_save(wb)).find(NS + "dimension").get("ref") == "A1:D7"
 
 
+def test_reading_a_missing_cell_does_not_extend_the_sheet():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[[1, 2]])
+    assert ws[7][4].value is None
+    assert (ws.num_rows, ws.num_columns) == (1, 2)
+
+    root = _tags(_save(wb))
+    assert root.find(NS + "dimension").get("ref") == "A1:B1"
+    assert [row.get("r") for row in root.iter(NS + "row")] == ["1"]
+
+
 def test_dimension_of_empty_sheet():
     wb = Workbook()
     wb.new_sheet("test")

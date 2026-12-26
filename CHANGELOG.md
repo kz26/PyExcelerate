@@ -1,4 +1,5 @@
 Unreleased
+* Keep worksheet dimensions unchanged when reading an empty cell outside the used range.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
