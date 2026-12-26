@@ -248,6 +248,22 @@ def test_style_data_type():
     wb.save(r"test.xlsx")
     
 
+def test_style_boolean_data_type_overrides_number():
+    wb = Workbook()
+    ws = wb.new_sheet("flags", data=[[0, 1, 1]])
+    ws.set_cell_style(1, 1, Style(data_type=DataTypes.BOOLEAN))
+    ws.set_col_style(2, Style(data_type=DataTypes.BOOLEAN))
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    loaded = openpyxl.load_workbook(buffer)
+    sheet = loaded["flags"]
+    assert sheet["A1"].value is False
+    assert sheet["B1"].value is True
+    assert sheet["C1"].data_type == "n"
+
+
 def test_style_quota_prefix():
     wb = Workbook()
     ws = wb.new_sheet("test")
