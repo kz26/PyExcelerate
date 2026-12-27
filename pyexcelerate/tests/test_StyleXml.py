@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
+import re
 from io import BytesIO
+from zipfile import ZipFile
 
 import openpyxl
 import pytest
@@ -81,3 +83,16 @@ def test_clockwise_text_rotation(rotation, expected):
     sheet = _save_and_load(workbook)["Sheet1"]
     assert sheet["A1"].alignment.textRotation == expected
     assert sheet["B1"].alignment.textRotation == expected
+
+
+def test_column_styles_are_written_in_column_order():
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[[1, 2, 3]])
+    ws.set_col_style(3, Style(size=30))
+    ws.set_col_style(1, Style(size=10))
+    ws.set_col_style(2, Style(size=20))
+
+    output = BytesIO()
+    workbook.save(output)
+    xml = ZipFile(output).read("xl/worksheets/sheet1.xml").decode("utf-8")
+    assert re.findall(r'<col min="(\d+)"', xml) == ["1", "2", "3"]
