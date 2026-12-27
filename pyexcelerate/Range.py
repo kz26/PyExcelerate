@@ -149,11 +149,11 @@ class Range(object):
 
         def __setattr__(self, name: str, value: Any) -> None:
             if isinstance(self._parent, Style):
-                setattr(
-                    reduce(getattr, self._attribute.split("."), self._parent),
-                    name,
-                    value,
-                )
+                target = self._parent
+                # the path is empty for ws[row].style.name = value
+                if self._attribute:
+                    target = reduce(getattr, self._attribute.split("."), target)
+                setattr(target, name, value)
             else:
                 for cell in self._parent:
                     setattr(

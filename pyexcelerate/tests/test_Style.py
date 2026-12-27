@@ -302,3 +302,17 @@ def test_auto_row_height_uses_the_font_size_of_each_cell():
     ws[1][2].style.font.size = 30
     ws.set_row_style(1, Style(size=-1))
     assert round(_row_heights(wb)[1], 2) == 40
+
+
+def test_assign_style_attributes_through_a_row():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a"]])
+    ws[1].style.size = 30
+    ws[1].style.font = Font(bold=True)
+    assert ws.get_row_style(1).size == 30
+
+    stream = BytesIO()
+    wb.save(stream)
+    sheet = openpyxl.load_workbook(stream).active
+    assert sheet.row_dimensions[1].height == 30
+    assert sheet["A1"].font.bold
