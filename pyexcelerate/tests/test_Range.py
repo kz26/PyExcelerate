@@ -109,6 +109,22 @@ def test_range_equal_to_itself():
     assert (r1 != r1) == False
 
 
+@pytest.mark.parametrize(
+    "start, end",
+    [
+        ((3, 1), (3, float("inf"))),
+        ((1, 2), (float("inf"), 2)),
+        ((1, 1), (2, 2)),
+    ],
+)
+def test_range_as_dict_key(start, end):
+    ws = Workbook().new_sheet("Test")
+    first = Range(start, end, ws)
+    equivalent = Range(start, end, ws)
+    assert first == equivalent
+    assert {first: "selected"}[equivalent] == "selected"
+
+
 def test_invalid_row():
     with pytest.raises(IndexError):
         wb = Workbook()

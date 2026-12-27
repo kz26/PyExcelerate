@@ -238,10 +238,7 @@ class Range(object):
         return self.intersection(item) == item
 
     def __hash__(self) -> int:
-        def hash(val: Coordinate) -> Any:
-            return val[0] << 8 + val[1]
-
-        return hash(self._start) << 24 + hash(self._end)
+        return hash((self._start, self._end))
 
     def __str__(self) -> str:
         return (
