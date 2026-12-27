@@ -1,4 +1,5 @@
 Unreleased
+* Fix an `AttributeError` when assigning a style attribute through a row, such as `ws[1].style.size = 30` or `ws[1].style.font = Font(bold=True)`.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
