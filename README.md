@@ -143,6 +143,11 @@ ws.range("A1", "B1").merge()
 wb.save("output.xlsx")
 ```
 
+By default, `merge()` checks each new range against all previous merges on the sheet.
+For large batches of ranges that you know do not overlap, use
+`ws.range("A1", "B1").merge(validate=False)` to skip that check for this call.
+Overlapping merges can make the workbook unreadable in Excel.
+
 ### Styling cells
 
 Styling cells causes **non-negligible** overhead. It **will** increase your execution time (up to 10x longer if done improperly!). Only style cells if absolutely necessary.

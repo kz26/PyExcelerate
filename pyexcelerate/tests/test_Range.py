@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 
 from ..Range import Range, COORD2COLUMN
@@ -53,6 +55,20 @@ def test_merge():
     r2 = Range("B1", "B5", ws)
     r2.merge()
     assert len(ws.merges) == 2
+
+
+def test_merge_skips_overlap_checks_for_one_range_only():
+    ws = Workbook().new_sheet("Test")
+    first = ws.range("A1", "A5")
+    second = ws.range("B1", "B5")
+    first.merge()
+    with patch.object(Range, "intersects") as intersects:
+        second.merge(validate=False)
+        intersects.assert_not_called()
+
+    with pytest.raises(Exception, match="Invalid merge, intersects existing"):
+        ws.range("B5", "C5").merge()
+    assert ws.merges == [first, second]
 
 
 def test_horizontal_intersection():

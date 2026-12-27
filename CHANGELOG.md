@@ -1,4 +1,5 @@
 Unreleased
+* Add `merge(validate=False)` to speed up large batches of known non-overlapping merges (#180).
 * Write negative text rotations such as `-45` the way Excel stores clockwise text (135), instead of saving a workbook with an out-of-range `textRotation` that openpyxl cannot open.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.

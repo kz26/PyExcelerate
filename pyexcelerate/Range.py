@@ -224,8 +224,9 @@ class Range(object):
     def intersects(self, range: "Range") -> bool:
         return self.intersection(range) is not None
 
-    def merge(self) -> None:
-        self.worksheet.add_merge(self)
+    def merge(self, validate: bool = True) -> None:
+        """Merge these cells. Skip validation only for known non-overlapping ranges."""
+        self.worksheet.add_merge(self, validate=validate)
 
     def __iter__(self) -> Iterator["Range"]:
         if self.is_row or self.is_column:
