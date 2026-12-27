@@ -73,12 +73,17 @@ class Alignment(object):
         )
 
     def get_xml_string(self) -> str:
+        # textRotation is 0-90 counterclockwise, 91-180 for 1-90 degrees
+        # clockwise, and 255 for stacked text, so -45 (315) is written as 135
+        rotation = self._rotation % 360
+        if rotation >= 270:
+            rotation = 450 - rotation
         return (
             '<alignment horizontal="%s" vertical="%s" textRotation="%.15g" wrapText="%d"/>'
             % (
                 self._horizontal,
                 self._vertical,
-                self._rotation,
+                rotation,
                 1 if self._wrap_text else 0,
             )
         )

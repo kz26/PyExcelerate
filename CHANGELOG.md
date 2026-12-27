@@ -1,5 +1,6 @@
 Unreleased
 * Keep worksheet dimensions unchanged when reading an empty cell outside the used range.
+* Write negative text rotations such as `-45` the way Excel stores clockwise text (135), instead of saving a workbook with an out-of-range `textRotation` that openpyxl cannot open.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
