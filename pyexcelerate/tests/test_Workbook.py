@@ -69,6 +69,20 @@ def test_merge():
     wb.save(get_output_path("merge-test.xlsx"))
 
 
+def test_prevalidated_merges_round_trip():
+    wb = Workbook()
+    ws = wb.new_sheet("Test")
+    ws.range("A1", "B1").merge()
+    ws.range("A2", "B2").merge(validate=False)
+    ws.cell("B2").value = "Total"
+
+    output = BytesIO()
+    wb.save(output)
+    sheet = openpyxl.load_workbook(output)["Test"]
+    assert {str(r) for r in sheet.merged_cells.ranges} == {"A1:B1", "A2:B2"}
+    assert sheet["A2"].value == "Total"
+
+
 def test_cell():
     wb = Workbook()
     ws = wb.new_sheet("test")

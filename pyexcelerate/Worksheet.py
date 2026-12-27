@@ -217,10 +217,11 @@ class Worksheet(object):
         # convenience method
         return Range.Range(start, end, self)
 
-    def add_merge(self, range: "RangeType") -> None:
-        for merge in self._merges:
-            if range.intersects(merge):
-                raise Exception("Invalid merge, intersects existing")
+    def add_merge(self, range: "RangeType", validate: bool = True) -> None:
+        if validate:
+            for merge in self._merges:
+                if range.intersects(merge):
+                    raise Exception("Invalid merge, intersects existing")
         self._merges.append(range)
 
     def get_cell_value(self, x: int, y: int) -> Any:
