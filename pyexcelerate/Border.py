@@ -41,6 +41,12 @@ class Border(object):
         Utility.lazy_set(self, "_color", None, value)
 
     @property
+    def color_hex(self) -> str:
+        # Unlike color, this doesn't store the default: a border that changes
+        # while the workbook is saved would end up with another id.
+        return self._color.hex if self._color else "FF000000"
+
+    @property
     def style(self) -> str:
         return self._style
 

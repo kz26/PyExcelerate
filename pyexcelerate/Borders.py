@@ -63,28 +63,28 @@ class Borders(object):
         if self._left:
             tokens.append(
                 '<left style="%s"><color rgb="%s"/></left>'
-                % (self._left.style, self._left.color.hex)
+                % (self._left.style, self._left.color_hex)
             )
         else:
             tokens.append("<left/>")
         if self._right:
             tokens.append(
                 '<right style="%s"><color rgb="%s"/></right>'
-                % (self._right.style, self._right.color.hex)
+                % (self._right.style, self._right.color_hex)
             )
         else:
             tokens.append("<right/>")
         if self._top:
             tokens.append(
                 '<top style="%s"><color rgb="%s"/></top>'
-                % (self._top.style, self._top.color.hex)
+                % (self._top.style, self._top.color_hex)
             )
         else:
             tokens.append("<top/>")
         if self._bottom:
             tokens.append(
                 '<bottom style="%s"><color rgb="%s"/></bottom>'
-                % (self._bottom.style, self._bottom.color.hex)
+                % (self._bottom.style, self._bottom.color_hex)
             )
         else:
             tokens.append("<bottom/>")
