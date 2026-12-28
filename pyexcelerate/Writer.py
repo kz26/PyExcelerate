@@ -1,6 +1,5 @@
 import os
 import sys
-import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 from datetime import datetime
 import time
@@ -49,7 +48,10 @@ class Writer(object):
         return now.strftime("%Y-%m-%dT%H:%M:00Z")
 
     def save(self, file: Union[str, IO[bytes]], **kwargs: Any) -> None:
-        zf = ZipFile(file, "w", ZIP_DEFLATED, **kwargs)
+        with ZipFile(file, "w", ZIP_DEFLATED, **kwargs) as zf:
+            self._write_archive(zf)
+
+    def _write_archive(self, zf: ZipFile) -> None:
         zf.writestr(
             "docProps/app.xml", self._render_template_wb(self._docProps_app_template)
         )
@@ -82,18 +84,8 @@ class Writer(object):
             self._render_template_wb(self._workbook_rels_template),
         )
         for index, sheet in self.workbook.get_xml_data():
-            sheetStream = self._worksheet_template.generate({"worksheet": sheet})
-            try:
-                with zf.open("xl/worksheets/sheet%s.xml" % (index), mode="w", force_zip64=True) as f:
-                    for s in sheetStream:
-                        f.write(s.encode("utf-8"))
-            except RuntimeError as e:
-                print("received error when writing zip file", e)
-                tfd, tfn = tempfile.mkstemp()
-                tf = os.fdopen(tfd, "wb")
-                for s in sheetStream:
-                    tf.write(s.encode("utf-8"))
-                tf.close()
-                zf.write(tfn, "xl/worksheets/sheet%s.xml" % (index))
-                os.remove(tfn)
-        zf.close()
+            # Once writing starts, a failed row iterator cannot be replayed.
+            path = "xl/worksheets/sheet%s.xml" % index
+            with zf.open(path, mode="w", force_zip64=True) as f:
+                for part in self._worksheet_template.generate(worksheet=sheet):
+                    f.write(part.encode("utf-8"))

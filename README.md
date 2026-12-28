@@ -352,6 +352,32 @@ wb.new_sheet("sheet name", data=[["a"]])
 wb.save("output.xlsx")
 ```
 
+### Streaming large worksheets
+
+For reports with a known shape, call `stream_rows` after setting up any header
+rows. Pass a function that returns fresh rows on each save. PyExcelerate writes
+one row at a time and keeps the header editable.
+
+```python
+from pyexcelerate import Font, Style, Workbook
+
+def orders():
+    for order_id in range(1, 300001):
+        yield order_id, "Pending"
+
+wb = Workbook()
+ws = wb.new_sheet("Orders", data=[["Order ID", "Status"]])
+ws.set_row_style(1, Style(font=Font(bold=True)))
+ws.stream_rows(orders, row_count=300000, column_count=2)
+wb.save("orders.xlsx")
+```
+
+Each worksheet accepts one stream. Supply the exact number of data rows and the
+maximum number of columns so the file can declare its dimensions up front.
+Set cell, row and column styles on the worksheet. Use fixed sizes for streamed
+rows and columns.
+Use `data=` for cells you want to read or edit before saving.
+
 ## Pandas DataFrames
 
 PyExcelerate does not support directly passing a Pandas DataFrame as the data argument to a new worksheet. If the sheet does not require having the headers rendered, the most efficient solution is:
@@ -361,6 +387,13 @@ ws = wb.new_sheet("sheet name", data=df.values.tolist())
 ```
 
 Note that the conversion `.tolist()` is faster as PyExcelerate has some optimizations surrounding data that's provided in lists. If the sheet needs to have headers rendered, consider [asking the Pandas maintainers](https://github.com/pandas-dev/pandas/issues/4517) to integrate PyExcelerate, [use a transformation function](https://gist.github.com/mapa17/bc04be36e447cab0746a0ec8903cc49f), or convert your DataFrame to a list with the headers included.
+
+To include column names and export a DataFrame directly from row tuples:
+
+```python
+ws = wb.new_sheet("Data", data=[list(df.columns)])
+ws.stream_rows(lambda: df.itertuples(index=False, name=None), *df.shape)
+```
 
 ## Packaging with PyInstaller
 

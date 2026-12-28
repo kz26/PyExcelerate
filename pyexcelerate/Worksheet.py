@@ -4,6 +4,7 @@ import collections
 import copy
 import itertools
 import math
+import operator
 import re
 import sys
 from datetime import datetime
@@ -13,11 +14,13 @@ import six
 from typing import (
     TYPE_CHECKING,
     Any,
+    Callable,
     Dict,
     ItemsView,
     Iterable,
     Iterator,
     List,
+    NamedTuple,
     Optional,
     Tuple,
     Union,
@@ -78,12 +81,20 @@ _illegal_xml_chars_RE = re.compile(u"[%s]" % u"".join(_illegal_ranges))
 INVALID_NAME_CHARACTERS = frozenset("\\/?*:[]")
 
 
+class _RowStream(NamedTuple):
+    factory: Callable[[], Iterable[Iterable[Any]]]
+    start: int
+    height: int
+    width: int
+
+
 class Worksheet(object):
     __slots__ = (
         "_columns",
         "_name",
         "_dense_cells",
         "_sparse_cells",
+        "_row_stream",
         "_styles",
         "_date_styles",
         "_row_styles",
@@ -119,6 +130,7 @@ class Worksheet(object):
             )
         self._name = name
         self._dense_cells: List[List[Any]] = [[]]
+        self._row_stream: Optional[_RowStream] = None
         self._sparse_cells: Dict[int, Dict[int, Any]] = collections.defaultdict(dict)
         self._styles: Dict[int, Dict[int, "StyleType"]] = collections.defaultdict(dict)
         self._date_styles: Dict[int, Tuple["StyleType", "StyleType"]] = {}
@@ -180,8 +192,35 @@ class Worksheet(object):
     def merges(self) -> List["RangeType"]:
         return self._merges
 
+    def stream_rows(
+        self,
+        row_factory: Callable[[], Iterable[Iterable[Any]]],
+        row_count: int,
+        column_count: int,
+    ) -> None:
+        """Append rows below the editable cells on each save, one row at a time.
+
+        The factory must yield exactly row_count rows of at most column_count
+        cells. The worksheet dimension is written before the first row.
+        """
+        if self._row_stream is not None:
+            raise ValueError("This worksheet already has a row stream")
+        if not callable(row_factory):
+            raise TypeError("Pass a function that returns the rows for each save")
+        row_count = operator.index(row_count)
+        column_count = operator.index(column_count)
+        start = self.num_rows + 1
+        if row_count < 0 or start + row_count - 1 > 1048576:
+            raise ValueError("Row count outside worksheet limits")
+        if not 1 <= column_count <= 16384:
+            raise ValueError("Column count outside worksheet limits")
+        self._row_stream = _RowStream(row_factory, start, row_count, column_count)
+        self._columns = max(self._columns, column_count)
+
     @property
     def num_rows(self) -> int:
+        if self._row_stream:
+            return self._row_stream.start - 1 + self._row_stream.height
         return max(
             len(self._dense_cells) - 1,
             max(six.iterkeys(self._sparse_cells)) if len(self._sparse_cells) > 0 else 0,
@@ -224,12 +263,16 @@ class Worksheet(object):
         self._merges.append(range)
 
     def get_cell_value(self, x: int, y: int) -> Any:
+        if self._row_stream and x >= self._row_stream.start:
+            raise ValueError("Streamed cells are not stored in the worksheet")
         if x < len(self._dense_cells) and y < len(self._dense_cells[x]):
             return self._dense_cells[x][y]
         # Fallback to sparse cells
         return self._sparse_cells[x].get(y)
 
     def set_cell_value(self, x: int, y: int, value: Any) -> None:
+        if self._row_stream and x >= self._row_stream.start:
+            raise ValueError("Streamed rows are read-only")
         if DataTypes.get_type(value) == DataTypes.DATE:
             style = self._styles[x].get(y)
             if style is None:
@@ -256,9 +299,14 @@ class Worksheet(object):
         return self._styles[x][y]
 
     def set_cell_style(self, x: int, y: int, value: "StyleType") -> None:
+        stream = self._row_stream
+        if stream and x >= stream.start and (
+            x >= stream.start + stream.height or not 1 <= y <= stream.width
+        ):
+            raise IndexError("Cell outside the row stream")
         self._styles[x][y] = value
         self._parent.add_style(value)
-        if self.get_cell_value(x, y) is None:
+        if (not stream or x < stream.start) and self.get_cell_value(x, y) is None:
             self.set_cell_value(x, y, "")
 
     def get_row_style(self, row: int) -> "StyleType":
@@ -349,6 +397,8 @@ class Worksheet(object):
             return '<col min="%d" max="%d">' % (col, col)
         style = self._col_styles[col]
         if style.size == -1:
+            if self._row_stream:
+                raise ValueError("Set an explicit column width when streaming rows")
             size = 0
 
             def get_size(v: Any) -> float:
@@ -389,6 +439,8 @@ class Worksheet(object):
         if row in self._row_styles and not self._row_styles[row].is_default:
             style = self._row_styles[row]
             if style.size == -1:
+                if self._row_stream and row >= self._row_stream.start:
+                    raise ValueError("Set an explicit height for streamed rows")
                 size = 0
                 dense_rows = (
                     enumerate(self._dense_cells[row][1:], 1)
@@ -426,9 +478,7 @@ class Worksheet(object):
         else:
             return '<row r="%d">' % row
 
-    def get_xml_data(self) -> Iterator[Tuple[int, List[str]]]:
-        # Precondition: styles are aligned. if not, then :v
-        # check if we have any row styles that don't have data
+    def _iter_rows(self) -> Iterator[Tuple[int, Iterable[Tuple[int, Any]]]]:
         sparse_rows = sorted(
             filter(
                 lambda x: x[0] >= len(self._dense_cells),
@@ -436,12 +486,38 @@ class Worksheet(object):
             )
         )
         for x, row in itertools.chain(enumerate(self._dense_cells[1:], 1), sparse_rows):
-            row_data = []
             dense_columns = enumerate(row[1:], 1) if x < len(self._dense_cells) else []
             sparse_columns = sorted(
                 six.iteritems(self._sparse_cells[x]) if x in self._sparse_cells else []
             )
-            for y, cell in itertools.chain(dense_columns, sparse_columns):
+            yield x, itertools.chain(dense_columns, sparse_columns)
+
+        stream = self._row_stream
+        if not stream:
+            return
+
+        count = 0
+        for count, values in enumerate(stream.factory(), 1):
+            if count > stream.height:
+                raise ValueError("Row stream exceeded the declared row count")
+            x = stream.start + count - 1
+            cells = list(itertools.islice(values, stream.width + 1))
+            if len(cells) > stream.width:
+                raise ValueError("Row %d exceeds the declared column count" % x)
+            # Like set_cell_style, emit an empty cell to carry an explicit style.
+            for y in self._styles.get(x, {}):
+                if y > len(cells):
+                    cells.extend([None] * (y - len(cells)))
+                if cells[y - 1] is None:
+                    cells[y - 1] = ""
+            yield x, enumerate(cells, 1)
+        if count < stream.height:
+            raise ValueError("Row stream ended before the declared row count")
+
+    def get_xml_data(self) -> Iterator[Tuple[int, List[str]]]:
+        for x, columns in self._iter_rows():
+            row_data = []
+            for y, cell in columns:
                 if x in self._styles and y in self._styles[x]:
                     style = self._styles[x][y]
                 elif x in self._row_styles:
