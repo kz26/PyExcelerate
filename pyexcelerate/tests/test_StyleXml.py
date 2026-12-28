@@ -4,7 +4,9 @@ from io import BytesIO
 from zipfile import ZipFile
 
 import openpyxl
+import pytest
 
+from ..Alignment import Alignment
 from ..Border import Border
 from ..Borders import Borders
 from ..Color import Color
@@ -66,6 +68,20 @@ def test_border_styles_that_differ_only_in_style():
     assert sheet["B1"].border.top.style == "dashed"
     assert sheet["C1"].border.bottom.style == "thick"
     assert sheet["D1"].border.bottom.style == "double"
+
+
+@pytest.mark.parametrize(
+    "rotation, expected", [(-1, 91), (-45, 135), (-90, 180), (270, 180), (90, 90), (135, 135)]
+)
+def test_clockwise_text_rotation(rotation, expected):
+    workbook = Workbook()
+    ws = workbook.new_sheet("Sheet1", data=[["set", "constructed"]])
+    ws[1][1].style.alignment.rotation = rotation
+    ws.set_cell_style(1, 2, Style(alignment=Alignment(rotation=rotation)))
+
+    sheet = _save_and_load(workbook)["Sheet1"]
+    assert sheet["A1"].alignment.textRotation == expected
+    assert sheet["B1"].alignment.textRotation == expected
 
 
 def test_column_with_a_default_style_has_a_width():

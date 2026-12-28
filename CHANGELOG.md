@@ -1,4 +1,7 @@
 Unreleased
+* Skip the auto-filter on empty worksheets so workbooks with no rows or columns can still be saved.
+* Write negative text rotations such as `-45` the way Excel stores clockwise text (135), instead of saving a workbook with an out-of-range `textRotation` that openpyxl cannot open.
+* Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
@@ -10,6 +13,7 @@ Unreleased
 * Write `numpy.bool_` values, such as those from a boolean DataFrame, as boolean cells instead of the text "True" or "False".
 * Raise an error for worksheet names with the characters `\ / ? * : [ ]`, which Excel does not allow, instead of saving a workbook that Excel and openpyxl cannot open. Set `force_name=True` to skip the check.
 * Replace characters that are illegal in XML in formulas as is done for text cells, so such a formula no longer produces an unreadable XLSX file.
+* Add a `creator` argument to `Workbook` to set the creator in the file properties (#95).
 * Write a width for columns with a default style, so Excel no longer hides them.
 
 0.10.0

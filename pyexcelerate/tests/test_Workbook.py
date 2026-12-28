@@ -1,6 +1,7 @@
 import os
 import time
 from datetime import datetime
+from io import BytesIO
 
 import openpyxl
 import numpy
@@ -265,3 +266,18 @@ def test_hidden_sheet():
     wb.new_sheet("Hidden sheet", hidden=True)
     wb.new_sheet("Another hidden sheet", hidden=True)
     wb.save(get_output_path("hidden_sheet.xlsx"))
+
+
+def test_creator():
+    for kwargs, expected in (
+        ({}, "PyExcelerate"),
+        ({"creator": 'R&D "Team"'}, 'R&D "Team"'),
+    ):
+        workbook = Workbook(**kwargs)
+        workbook.new_sheet("Sheet1", data=[["a"]])
+        output = BytesIO()
+        workbook.save(output)
+
+        properties = openpyxl.load_workbook(output).properties
+        assert properties.creator == expected
+        assert properties.lastModifiedBy == expected
