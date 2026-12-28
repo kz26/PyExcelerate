@@ -3,6 +3,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import openpyxl
+import pytest
 
 from ..Workbook import Workbook
 
@@ -40,3 +41,16 @@ def test_worksheet_without_auto_filter_has_no_stray_text():
     # CT_Worksheet only has child elements, no text between them
     text = [worksheet.text] + [child.tail for child in worksheet]
     assert [t for t in text if t and t.strip()] == []
+
+
+@pytest.mark.parametrize("data", [[], [[]]])
+def test_auto_filter_skips_empty_sheet(data):
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=data)
+    ws.auto_filter = True
+    output = _save(wb)
+
+    xml = ZipFile(output).read("xl/worksheets/sheet1.xml")
+    assert b"<autoFilter" not in xml
+    assert b"None" not in xml
+    assert openpyxl.load_workbook(output)["test"].auto_filter.ref is None
