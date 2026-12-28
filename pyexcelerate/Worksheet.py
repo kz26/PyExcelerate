@@ -338,7 +338,7 @@ class Worksheet(object):
             return ""  # no cell data
         # boolean values are treated oddly in dictionaries, manually override
 
-        if style and style.data_type:
+        if style and style.data_type is not None:
             type = style.data_type
         else:
             type = DataTypes.get_type(cell)
@@ -502,6 +502,9 @@ class Worksheet(object):
 
     def get_auto_filter_xml_string(self) -> Optional[str]:
         if self.auto_filter:
+            rows, columns = self.num_rows, self.num_columns
+            if not rows or not columns:
+                return ""
             return '<autoFilter ref="{}"/>'.format(
-                Range.Range((1, 1), (self.num_rows, self.num_columns), self)
+                Range.Range((1, 1), (rows, columns), self)
             )
