@@ -346,7 +346,7 @@ class Worksheet(object):
 
     def get_col_xml_string(self, col: int) -> str:
         if col not in self._col_styles or self._col_styles[col].is_default:
-            return '<col min="%d" max="%d">' % (col, col)
+            return '<col min="%d" max="%d" width="9.2">' % (col, col)
         style = self._col_styles[col]
         if style.size == -1:
             size = 0
