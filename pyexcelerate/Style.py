@@ -116,14 +116,15 @@ class Style(object):
     def get_xml_string(self) -> str:
         # Precondition: Workbook._align_styles has been run.
         # Be careful when using this function as id's may be inaccurate if precondition not met.
+        # Reading style.font, for example, creates a default font. Default attributes have no id.
         tag = []  # type: List[str]
         if not self._format is None:
             tag.append('numFmtId="%d"' % self._format.id)
-        if not self._font is None:
+        if not (self._font is None or self._font.is_default):
             tag.append('applyFont="1" fontId="%d"' % (self._font.id))  # type: ignore[attr-defined]
-        if not self._fill is None:
+        if not (self._fill is None or self._fill.is_default):
             tag.append('applyFill="1" fillId="%d"' % (self._fill.id + 1))  # type: ignore[attr-defined]
-        if not self._borders is None:
+        if not (self._borders is None or self._borders.is_default):
             tag.append('applyBorder="1" borderId="%d"' % (self._borders.id))  # type: ignore[attr-defined]
         if not self._quote_prefix is None:
             tag.append('quotePrefix="%d"' % (1 if self._quote_prefix else 0))

@@ -30,7 +30,8 @@ class Fill(object):
         return self._background == cast(Fill, other)._background
 
     def __hash__(self) -> int:
-        return hash(self.background)
+        # not self.background, which would set a default background
+        return hash(self._background)
 
     def get_xml_string(self) -> str:
         if not self.background:
