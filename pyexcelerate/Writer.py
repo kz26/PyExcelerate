@@ -1,4 +1,6 @@
+import html
 import os
+import re
 import sys
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -17,6 +19,10 @@ if getattr(sys, "frozen", False):
 else:
     _basedir = os.path.dirname(__file__)
 _TEMPLATE_PATH = os.path.join(_basedir, "templates")
+
+# Characters that XML does not allow. Worksheets are not checked for them: their
+# text is in cells, and Worksheet.py cleans it with _illegal_xml_chars_RE.
+_illegal_xml_RE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 class Writer(object):
@@ -42,7 +48,17 @@ class Writer(object):
         context: Dict[str, Any] = {"workbook": self.workbook}
         if extra_context:
             context.update(extra_context)
-        return template.render(context).encode("utf-8")
+        xml = template.render(context)
+        illegal = _illegal_xml_RE.search(xml)
+        if illegal:
+            # show the whole name, number format or font that has the character
+            before = re.split('[<>"]', xml[: illegal.start()])[-1]
+            after = re.split('[<>"]', xml[illegal.start() :])[0]
+            raise Exception(
+                "XML does not permit the character U+%04X. It is in the text %r in %s."
+                % (ord(illegal.group()), html.unescape(before + after), template.name)
+            )
+        return xml.encode("utf-8")
 
     def _get_utc_now(self) -> str:
         now = datetime.utcnow()
