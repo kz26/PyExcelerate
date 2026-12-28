@@ -226,8 +226,8 @@ class Worksheet(object):
     def get_cell_value(self, x: int, y: int) -> Any:
         if x < len(self._dense_cells) and y < len(self._dense_cells[x]):
             return self._dense_cells[x][y]
-        # Fallback to sparse cells
-        return self._sparse_cells[x].get(y)
+        # Reading a missing row must not create it in the sparse cell map.
+        return self._sparse_cells.get(x, {}).get(y)
 
     def set_cell_value(self, x: int, y: int, value: Any) -> None:
         if DataTypes.get_type(value) == DataTypes.DATE:

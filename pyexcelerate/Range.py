@@ -101,8 +101,6 @@ class Range(object):
         self.y: Any = self._start[1] if self.is_column or self.is_cell else None
         self.height = self._end[0] - self._start[0] + 1
         self.width = self._end[1] - self._start[1] + 1
-        if self.is_cell:
-            worksheet._columns = max(worksheet._columns, self.y)
 
     @property
     def coordinate(self) -> Coordinate:
