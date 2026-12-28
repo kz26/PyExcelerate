@@ -2,6 +2,7 @@ import os
 import time
 from datetime import datetime
 from io import BytesIO
+from zipfile import ZipFile
 
 import openpyxl
 import numpy
@@ -281,3 +282,59 @@ def test_creator():
         properties = openpyxl.load_workbook(output).properties
         assert properties.creator == expected
         assert properties.lastModifiedBy == expected
+
+
+def _save_and_load(wb):
+    output = BytesIO()
+    wb.save(output)
+    return openpyxl.load_workbook(output)
+
+
+def test_change_one_of_two_equal_styles_after_save():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a", "b"]])
+    ws[1][1].style.font.italic = True
+    ws[1][2].style.font.italic = True
+    _save_and_load(wb)
+
+    ws[1][2].style.font.bold = True
+    a, b = _save_and_load(wb)["test"][1]
+    assert (a.font.italic, a.font.bold) == (True, False)
+    assert (b.font.italic, b.font.bold) == (True, True)
+
+
+def test_change_default_style_after_save():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a"]])
+    style = ws[1][1].style
+    _save_and_load(wb)
+
+    style.font.bold = True
+    assert _save_and_load(wb)["test"]["A1"].font.bold
+
+
+def test_reset_style_after_save():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a", "b"]])
+    ws[1][1].style.font.bold = True
+    ws[1][2].style.font.italic = True
+    _save_and_load(wb)
+
+    ws[1][1].style.font = None
+    a, b = _save_and_load(wb)["test"][1]
+    assert (a.font.italic, a.font.bold) == (False, False)
+    assert (b.font.italic, b.font.bold) == (True, False)
+
+
+def test_save_twice_writes_the_same_styles():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["a", "b"]])
+    ws[1][1].style.font.bold = True
+    ws[1][2].style.font.bold = True
+    styles = []
+    for _ in range(2):
+        output = BytesIO()
+        wb.save(output)
+        with ZipFile(output) as archive:
+            styles.append(archive.read("xl/styles.xml"))
+    assert styles[0] == styles[1]

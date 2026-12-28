@@ -95,6 +95,9 @@ class Workbook(object):
             if not style.is_default:
                 styles[style] = styles.get(style, len(styles) + 1)
                 setattr(style, Workbook.STYLE_ID_ATTRIBUTE, styles[style])
+            elif hasattr(style, Workbook.STYLE_ID_ATTRIBUTE):
+                # the style was reset after an earlier save, so its id is stale
+                delattr(style, Workbook.STYLE_ID_ATTRIBUTE)
         for style in styles.keys():
             # compress individual attributes
             for attr, attr_id in Workbook.STYLE_ATTRIBUTE_MAP.items():
@@ -119,8 +122,14 @@ class Workbook(object):
         return len(self._worksheets)
 
     def _save(self, file_handle: IO[bytes]) -> None:
-        self._align_styles()
-        self._writer.save(file_handle)
+        # _align_styles only keeps one of each style. Restore the full list
+        # afterwards, so a style can still be changed before the next save.
+        styles = self._styles
+        try:
+            self._align_styles()
+            self._writer.save(file_handle)
+        finally:
+            self._styles = styles
 
     def save(
         self, filename_or_filehandle: Union[str, IO[bytes]], has_macros: bool = False
