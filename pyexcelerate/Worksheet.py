@@ -401,10 +401,9 @@ class Worksheet(object):
                     if row in self._sparse_cells
                     else [],
                 ):
-                    try:
-                        font_size = self._styles[row][y].font.size
-                    except:
-                        font_size = 11
+                    # a cell without its own style uses the row style
+                    font = self._styles[row].get(y, style)._font
+                    font_size = font.size if font is not None else 11
                     lines = (
                         cell.count("\n") + 1
                         if isinstance(cell, six.string_types)

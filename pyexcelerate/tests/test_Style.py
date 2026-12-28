@@ -302,3 +302,11 @@ def test_auto_row_height_uses_the_font_size_of_each_cell():
     ws[1][2].style.font.size = 30
     ws.set_row_style(1, Style(size=-1))
     assert round(_row_heights(wb)[1], 2) == 40
+
+
+def test_auto_row_height_uses_the_font_size_of_the_row_style():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["row font", "own font"]])
+    ws.set_row_style(1, Style(size=-1, font=Font(size=48)))
+    ws[1][2].style.font.size = 20
+    assert round(_row_heights(wb)[1], 2) == 64
