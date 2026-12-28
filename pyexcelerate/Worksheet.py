@@ -462,6 +462,9 @@ class Worksheet(object):
 
     def get_auto_filter_xml_string(self) -> Optional[str]:
         if self.auto_filter:
+            rows, columns = self.num_rows, self.num_columns
+            if not rows or not columns:
+                return ""
             return '<autoFilter ref="{}"/>'.format(
-                Range.Range((1, 1), (self.num_rows, self.num_columns), self)
+                Range.Range((1, 1), (rows, columns), self)
             )
