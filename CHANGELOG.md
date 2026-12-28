@@ -1,4 +1,5 @@
 Unreleased
+* Use the style of the row or column for date cells without a style of their own, instead of always writing them as plain `yyyy-mm-dd` (#94).
 * Skip the auto-filter on empty worksheets so workbooks with no rows or columns can still be saved.
 * Write negative text rotations such as `-45` the way Excel stores clockwise text (135), instead of saving a workbook with an out-of-range `textRotation` that openpyxl cannot open.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
