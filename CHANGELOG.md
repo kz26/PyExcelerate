@@ -1,4 +1,5 @@
 Unreleased
+* Size an auto-height row (`Style(size=-1)`) from the font size of the row style for cells without their own style, instead of assuming 11pt and clipping larger text.
 * Skip the auto-filter on empty worksheets so workbooks with no rows or columns can still be saved.
 * Write negative text rotations such as `-45` the way Excel stores clockwise text (135), instead of saving a workbook with an out-of-range `textRotation` that openpyxl cannot open.
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
