@@ -51,6 +51,7 @@ _illegal_unichrs = [
 if sys.maxunicode >= 0x10000:  # not narrow build
     _illegal_unichrs.extend(
         [
+            (0xD800, 0xDFFF),  # surrogates, on a narrow build they come in pairs
             (0x1FFFE, 0x1FFFF),
             (0x2FFFE, 0x2FFFF),
             (0x3FFFE, 0x3FFFF),
