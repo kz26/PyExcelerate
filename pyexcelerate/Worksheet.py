@@ -319,11 +319,11 @@ class Worksheet(object):
             # after escaping so user text such as "&#13;" stays literal.
             # Also serialize errors to string, we'll try our best...
             z = '" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % escape(
-                _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
+                _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else DataTypes.to_string(cell)))
             ).replace("\r", "&#13;")
         elif type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
-            if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
+            if math.isnan(serial):  # pandas.NaT and numpy's NaT have a nan serial
                 z = '" t="e"><v>#NUM!</v></c>'
             else:
                 z = '"><v>%s</v></c>' % (serial)
