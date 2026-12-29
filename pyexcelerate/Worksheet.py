@@ -6,7 +6,7 @@ import itertools
 import math
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, time
 from xml.sax.saxutils import escape
 
 import six
@@ -121,7 +121,7 @@ class Worksheet(object):
         self._dense_cells: List[List[Any]] = [[]]
         self._sparse_cells: Dict[int, Dict[int, Any]] = collections.defaultdict(dict)
         self._styles: Dict[int, Dict[int, "StyleType"]] = collections.defaultdict(dict)
-        self._date_styles: Dict[int, Tuple["StyleType", "StyleType"]] = {}
+        self._date_styles: Dict[Tuple[int, str], Tuple["StyleType", "StyleType"]] = {}
         self._row_styles: Dict[int, "StyleType"] = {}
         self._col_styles: Dict[int, "StyleType"] = {}
         self._parent = workbook
@@ -231,18 +231,21 @@ class Worksheet(object):
 
     def set_cell_value(self, x: int, y: int, value: Any) -> None:
         if DataTypes.get_type(value) == DataTypes.DATE:
+            # a date format shows a time as 1900-01-00
+            date_format = "hh:mm:ss" if isinstance(value, time) else "yyyy-mm-dd"
             style = self._styles[x].get(y)
             if style is None:
-                self.set_cell_style(x, y, Style(format=Format("yyyy-mm-dd")))
+                self.set_cell_style(x, y, Style(format=Format(date_format)))
             elif style._format is None:
                 # the style may be shared with other cells, so use a copy
                 # with the date format, one per style to keep dedup fast
-                cached = self._date_styles.get(id(style))
+                key = (id(style), date_format)
+                cached = self._date_styles.get(key)
                 if cached is None:
                     date_style = copy.copy(style)
-                    date_style.format = Format("yyyy-mm-dd")
+                    date_style.format = Format(date_format)
                     # keep style alive so its id is not reused
-                    cached = self._date_styles[id(style)] = (style, date_style)
+                    cached = self._date_styles[key] = (style, date_style)
                 self.set_cell_style(x, y, cached[1])
         if x < len(self._dense_cells) and y < len(self._dense_cells[x]):
             self._dense_cells[x][y] = value
