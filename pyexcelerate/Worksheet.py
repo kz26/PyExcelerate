@@ -354,6 +354,8 @@ class Worksheet(object):
             def get_size(v: Any) -> float:
                 if isinstance(v, six.string_types):
                     v = to_unicode(v)
+                    if "\n" in v:
+                        v = max(v.splitlines(), key=len)
                 else:
                     v = six.text_type(v)
                 return (len(v) * 7 + 5) / 7

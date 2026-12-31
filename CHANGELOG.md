@@ -4,6 +4,7 @@ Unreleased
 * Honor explicit boolean styles when writing numeric values such as 0 and 1.
 * Reject worksheet names that differ only in case, as Excel does.
 * Preserve carriage returns and CRLF line endings in text cells and formulas when reading the workbook back.
+* Auto-fit columns to the longest line of a multiline cell instead of the combined length of all lines.
 * Ship a `py.typed` marker so type checkers such as mypy and ty use PyExcelerate's inline type hints instead of reporting missing stubs (#242).
 * Escape XML characters in formulas so comparisons, concatenation, and URLs save as valid XLSX files without changing their text.
 * Escape XML characters in number formats and font names so formats such as `0.00" kg"` save as valid XLSX files.

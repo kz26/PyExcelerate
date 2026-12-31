@@ -169,6 +169,20 @@ def test_style_row_col():
     wb.save(get_output_path("style-auto-row-col-test.xlsx"))
 
 
+def test_auto_column_width_uses_longest_line():
+    wb = Workbook()
+    ws = wb.new_sheet("test", data=[["Jan\nFebruary\nMar", "February", "Apr"]])
+    ws.set_cell_value(2, 3, "February\r\nMay")
+    for col in (1, 2, 3):
+        ws.set_col_style(col, Style(size=-1, alignment=Alignment(wrap_text=True)))
+
+    stream = BytesIO()
+    wb.save(stream)
+    sheet = openpyxl.load_workbook(stream).active
+    widths = [sheet.column_dimensions[col].width for col in "ABC"]
+    assert widths == pytest.approx([(len("February") * 7 + 5) / 7] * 3)
+
+
 def test_and_or_xor():
     bolditalic = Font(bold=True, italic=True)
     italicunderline = Font(italic=True, underline=True)
