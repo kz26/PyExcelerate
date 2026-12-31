@@ -39,6 +39,53 @@ def test__get_type():
     assert DataTypes.get_type(None) == DataTypes.ERROR
 
 
+def test_bulk_integer_xml_keeps_15_significant_digits():
+    class CustomInt(int):
+        def __str__(self):
+            return "custom"
+
+    values = [
+        0,
+        10**15 - 1,
+        1 - 10**15,
+        10**15,
+        -(10**15),
+        10**15 + 123,
+        2**63 - 1,
+        CustomInt(42),
+    ]
+    sheet = Workbook().new_sheet("Numbers", data=[values + [True, None, 1]])
+    [(row, cells)] = sheet.get_xml_data()
+    assert row == 1
+    expected = [
+        '<c r="%s1"><v>%.15g</v></c>' % (column, value)
+        for column, value in zip("ABCDEFGH", values)
+    ]
+    assert cells == expected + [
+        '<c r="I1" t="b"><v>1</v></c>',
+        "",
+        '<c r="K1"><v>1</v></c>',
+    ]
+
+
+def test_bulk_float_xml_keeps_precision_and_error_cells():
+    values = [-0.0, 1.234567890123456, 1e-20, 1e200]
+    sheet = Workbook().new_sheet(
+        "Numbers", data=[values + [float("nan"), float("inf"), -float("inf")]]
+    )
+    [(row, cells)] = sheet.get_xml_data()
+    assert row == 1
+    assert cells[:4] == [
+        '<c r="%s1"><v>%.15g</v></c>' % (column, value)
+        for column, value in zip("ABCD", values)
+    ]
+    assert cells[4:] == [
+        '<c r="E1" t="e"><v>#NUM!</v></c>',
+        '<c r="F1" t="e"><v>#DIV/0!</v></c>',
+        '<c r="G1" t="e"><v>#DIV/0!</v></c>',
+    ]
+
+
 def test_numpy():
     testData = numpy.ones((5, 5), dtype=int)
     wb = Workbook()

@@ -300,39 +300,50 @@ class Worksheet(object):
     ) -> str:
         if cell is None:
             return ""  # no cell data
-        # boolean values are treated oddly in dictionaries, manually override
+        if style is None and type(cell) is int and -10**15 < cell < 10**15:
+            # %.15g emits plain decimal digits for these integers. Only
+            # built-in ints qualify, so bool and subclasses keep their types.
+            return '<c r="%s"><v>%s</v></c>' % (
+                Range.Range.coordinate_to_string((x, y)),
+                cell,
+            )
+        if style is None and type(cell) is float and math.isfinite(cell):
+            return '<c r="%s"><v>%.15g</v></c>' % (
+                Range.Range.coordinate_to_string((x, y)),
+                cell,
+            )
 
         if style and style.data_type is not None:
-            type = style.data_type
+            data_type = style.data_type
         else:
-            type = DataTypes.get_type(cell)
-            
-        if type == DataTypes.NUMBER:
+            data_type = DataTypes.get_type(cell)
+
+        if data_type == DataTypes.NUMBER:
             if math.isnan(cell):
                 z = '" t="e"><v>#NUM!</v></c>'
             elif math.isinf(cell):
                 z = '" t="e"><v>#DIV/0!</v></c>'
             else:
                 z = '"><v>%.15g</v></c>' % (cell)
-        elif type == DataTypes.INLINE_STRING or type == DataTypes.ERROR:
+        elif data_type == DataTypes.INLINE_STRING or data_type == DataTypes.ERROR:
             # XML readers normalize literal CR and CRLF to LF. Encode CR
             # after escaping so user text such as "&#13;" stays literal.
             # Also serialize errors to string, we'll try our best...
             z = '" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % escape(
                 _illegal_xml_chars_RE.sub(u"\uFFFD", to_unicode(cell if isinstance(cell, six.string_types) else str(cell)))
             ).replace("\r", "&#13;")
-        elif type == DataTypes.DATE:
+        elif data_type == DataTypes.DATE:
             serial = DataTypes.to_excel_date(cell)
             if math.isnan(serial):  # pandas.NaT is a datetime with a nan serial
                 z = '" t="e"><v>#NUM!</v></c>'
             else:
                 z = '"><v>%s</v></c>' % (serial)
-        elif type == DataTypes.FORMULA:
+        elif data_type == DataTypes.FORMULA:
             z = '"><f>%s</f></c>' % escape(
                 # Remove equals sign.
                 _illegal_xml_chars_RE.sub(u"\uFFFD", cell[1:])
             ).replace("\r", "&#13;")
-        elif type == DataTypes.BOOLEAN:
+        elif data_type == DataTypes.BOOLEAN:
             z = '" t="b"><v>%d</v></c>' % (cell)
 
         if style and hasattr(style, "id"):
@@ -427,29 +438,40 @@ class Worksheet(object):
             return '<row r="%d">' % row
 
     def get_xml_data(self) -> Iterator[Tuple[int, List[str]]]:
-        # Precondition: styles are aligned. if not, then :v
-        # check if we have any row styles that don't have data
+        # Skip the unused index zero without copying the whole sheet or row.
         sparse_rows = sorted(
             filter(
                 lambda x: x[0] >= len(self._dense_cells),
                 six.iteritems(self._sparse_cells),
             )
         )
-        for x, row in itertools.chain(enumerate(self._dense_cells[1:], 1), sparse_rows):
+        dense_rows = enumerate(itertools.islice(self._dense_cells, 1, None), 1)
+        for x, row in itertools.chain(dense_rows, sparse_rows):
+            columns: Iterable[Tuple[int, Any]] = ()
+            if x < len(self._dense_cells):
+                columns = enumerate(itertools.islice(row, 1, None), 1)
+            if x in self._sparse_cells:
+                columns = itertools.chain(
+                    columns, sorted(six.iteritems(self._sparse_cells[x]))
+                )
+            cell_styles = self._styles.get(x)
+            row_style = self._row_styles.get(x)
+            # A row style overrides column styles. Without cell overrides,
+            # this lets us resolve a uniform style once for the entire row.
+            if not cell_styles and (row_style is not None or not self._col_styles):
+                yield x, [
+                    self.__get_cell_data(cell, x, y, row_style) for y, cell in columns
+                ]
+                continue
+
             row_data = []
-            dense_columns = enumerate(row[1:], 1) if x < len(self._dense_cells) else []
-            sparse_columns = sorted(
-                six.iteritems(self._sparse_cells[x]) if x in self._sparse_cells else []
-            )
-            for y, cell in itertools.chain(dense_columns, sparse_columns):
-                if x in self._styles and y in self._styles[x]:
-                    style = self._styles[x][y]
-                elif x in self._row_styles:
-                    style = self._row_styles[x]
-                elif y in self._col_styles:
-                    style = self._col_styles[y]
+            for y, cell in columns:
+                if cell_styles and y in cell_styles:
+                    style = cell_styles[y]
+                elif row_style is not None:
+                    style = row_style
                 else:
-                    style = None
+                    style = self._col_styles.get(y)
                 row_data.append(self.__get_cell_data(cell, x, y, style))
             yield x, row_data
 

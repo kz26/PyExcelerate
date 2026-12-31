@@ -44,6 +44,19 @@ def test_save_to_filehandle():
         wb.save(output_fp)
 
 
+def test_save_multiple_sheets_across_buffer_boundaries():
+    workbook = Workbook()
+    rows = [[i, "茶 & café\r\n%d" % i, "=A%d+1" % i] for i in range(1, 1501)]
+    workbook.new_sheet("Data", data=rows)
+    workbook.new_sheet("Summary", data=[["total", "=SUM(Data!A1:A1500)"]])
+    output = BytesIO()
+    workbook.save(output)
+    assert not output.closed
+    loaded = openpyxl.load_workbook(output)
+    assert list(loaded["Data"].values) == [tuple(row) for row in rows]
+    assert loaded["Summary"]["B1"].value == "=SUM(Data!A1:A1500)"
+
+
 def test_formulas():
     wb = Workbook()
     ws = wb.new_sheet("test")
