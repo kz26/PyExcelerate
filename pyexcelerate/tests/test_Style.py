@@ -264,6 +264,30 @@ def test_style_boolean_data_type_overrides_number():
     assert sheet["C1"].data_type == "n"
 
 
+def test_bulk_integer_styles_on_second_save():
+    wb = Workbook()
+    ws = wb.new_sheet("Data", data=[[1, 2], [0, 3]])
+    ws.set_cell_value(1, 4, 4)
+    ws.set_cell_value(3, 1, 1)
+    wb.save(BytesIO())
+
+    ws.set_col_style(1, Style(data_type=DataTypes.BOOLEAN))
+    ws.set_row_style(1, Style(data_type=DataTypes.INLINE_STRING))
+    ws.set_cell_style(1, 2, Style(font=Font(bold=True)))
+
+    output = BytesIO()
+    wb.save(output)
+    sheet = openpyxl.load_workbook(output)["Data"]
+    assert sheet["A1"].value == "1"  # row overrides column
+    assert sheet["B1"].value == 2  # cell overrides row
+    assert sheet["B1"].font.bold is True
+    assert sheet["C1"].value is None
+    assert sheet["D1"].value == "4"  # sparse cell in a dense row
+    assert sheet["A2"].value is False
+    assert sheet["B2"].value == 3
+    assert sheet["A3"].value is True  # sparse row
+
+
 def test_style_quota_prefix():
     wb = Workbook()
     ws = wb.new_sheet("test")

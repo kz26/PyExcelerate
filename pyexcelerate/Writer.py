@@ -1,6 +1,7 @@
 import os
 import sys
 import tempfile
+from io import BufferedWriter
 from zipfile import ZipFile, ZIP_DEFLATED
 from datetime import datetime
 import time
@@ -84,9 +85,14 @@ class Writer(object):
         for index, sheet in self.workbook.get_xml_data():
             sheetStream = self._worksheet_template.generate({"worksheet": sheet})
             try:
-                with zf.open("xl/worksheets/sheet%s.xml" % (index), mode="w", force_zip64=True) as f:
-                    for s in sheetStream:
-                        f.write(s.encode("utf-8"))
+                with zf.open(
+                    "xl/worksheets/sheet%s.xml" % index, mode="w", force_zip64=True
+                ) as member:
+                    # The template yields a fragment per cell. Buffer before
+                    # compression so small writes share a CRC and deflate call.
+                    with BufferedWriter(member, 64 * 1024) as buffered:
+                        for s in sheetStream:
+                            buffered.write(s.encode("utf-8"))
             except RuntimeError as e:
                 print("received error when writing zip file", e)
                 tfd, tfn = tempfile.mkstemp()
