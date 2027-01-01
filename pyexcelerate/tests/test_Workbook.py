@@ -88,6 +88,21 @@ def test_range():
     assert ws[3][4].value == 6
 
 
+@pytest.mark.parametrize("values", [[[42]], ((42,),), numpy.array([[42]])])
+def test_single_cell_range_writes_the_value_of_a_one_by_one_block(values):
+    wb = Workbook()
+    ws = wb.new_sheet("test")
+    ws.range("B2", "B2").value = values
+
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    cell = openpyxl.load_workbook(output).active["B2"]
+    assert cell.value == 42
+    assert cell.data_type == "n"
+    assert ws[2][2].value == 42
+
+
 def test_numpy_range():
     wb = Workbook()
     ws = wb.new_sheet("test")

@@ -132,6 +132,22 @@ class Range(object):
 
     @value.setter
     def value(self, data: Any) -> None:
+        # A rectangular write can shrink to one cell. Pass the element to
+        # the normal cell writer so it keeps its type, not the block's repr.
+        if self.is_cell:
+            if (
+                isinstance(data, (list, tuple))
+                and len(data) == 1
+                and isinstance(data[0], (list, tuple))
+                and len(data[0]) == 1
+            ):
+                data = data[0][0]
+            elif (
+                DataTypes.HAS_NUMPY
+                and isinstance(data, DataTypes.np.ndarray)
+                and data.shape == (1, 1)
+            ):
+                data = data[0, 0]
         self.__set_attr(self.worksheet.set_cell_value, data)
 
     # this class permits doing things like range().style.font.bold = True
